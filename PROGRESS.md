@@ -1,5 +1,39 @@
 # Waxhaw Connect progress
 
+Last updated: December 3, 2026 (approved frontend pushed to main)
+
+## Repository handoff
+
+- User approved the Explore / Local Guide frontend and requested a push.
+- Frontend commit **`0460d1d`** (`Add Explore and Local Guide frontend previews`) was pushed to **`origin/main`** on December 3, 2026.
+- GitHub: https://github.com/ishaandasari9/waxhaw-connect/commit/0460d1d
+- Latest verification: **102 tests pass across 11 files**, production build passes, and the production preview reloaded offline after initial caching. See `FRONTEND_QA.md` for exact scope and limitations.
+- This push adds the approved design at `/town-preview.html`; the original app remains at `/`. Hosting/deployment status has not been independently verified.
+
+## Current frontend preview
+
+- Built Local Guide (default) and Explore presentations with a persistent header switch.
+- Shared search, filters, selected details and saved plans survive view changes. Browser Back/Forward and validated deep links work.
+- Search covers resources and events. Saved resources share the original app's storage; saved events are grouped by date.
+- Guided finder, urgent help and source pages remain inside the preview shell. Library and parks can be explored directly from map labels or text controls.
+- Reviewed desktop, tablet, 390px and 320px browser layouts. Production reload and 3D mode switching worked after the server was stopped and the build had been cached.
+- **102 tests passing across 11 files; production build passes.** Scoped accessibility results and remaining checks are in `FRONTEND_QA.md`.
+- Fixed an existing metrics date bug: event counts respect the report's supplied date.
+- Rubric critique: `DESIGN_REVIEW.md`. Implementation prompt: `BUILD_PROMPT.md`.
+- Preview: `/town-preview.html?view=home&mode=guide` or `mode=explore`.
+- The original app remains the home entry. Its advanced features (Spanish, accessibility preferences, distance, compare, accounts, community posting/planner) have not been migrated into the preview.
+- Before promotion/competition: reverify services/events, add sourced event variety, test actual devices/browser engines/screen readers, conduct resident task tests and check applicable assistance/AI guidance. No invented event activity, fresh verification dates or user-study results were added.
+
+## Next frontend session
+
+1. **Bring event posting and suggested events into both new views.** These are the user's confirmed existing features to preserve. Signed-in community event posting, moderation and personalized event recommendations based on interests still work through the original app; they are not connected to the new preview yet.
+2. Reuse the existing account, profile, community-event and moderation logic when integrating those screens. Keep shared search/filter/save behavior across Local Guide and Explore. The separate AI event-planning tool also remains in the original app.
+3. Migrate the remaining capabilities before replacing the original home entry: Spanish, accessibility preferences, distance, compare and account tools. Do not treat approval to push this preview as evidence those migrations are already complete.
+4. Resolve the remaining geocoding mismatch: `src/data.js` now uses the verified **1720 Cuthbertson Road** library address, and the illustrated map has curated library coordinates, but the legacy `src/places.js` still has its **1515** address entry. Re-geocode/reconcile that data before claiming the original distance tools use the corrected location.
+5. Keep the progress log current after each integration. `DESIGN_REVIEW.md` holds the full concept critique; `BUILD_PROMPT.md` holds the implementation brief.
+
+## Earlier September progress record
+
 Last updated: September 18, 2026 (chunk 3)
 Base commit for chunk 1: `eeeab23` (Planner: free-tier search model and fallback)
 Tests: 72 passing. axe (WCAG 2.2 AA): 0 violations on every page, light and dark, desktop and phone.
