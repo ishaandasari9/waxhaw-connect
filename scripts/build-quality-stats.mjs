@@ -9,6 +9,7 @@
  */
 import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import { QUALITY_STATS } from '../src/qualityStats.js'
 
 const SRC = fileURLToPath(new URL('../src', import.meta.url))
 const OUTPUT = fileURLToPath(new URL('../src/qualityStats.js', import.meta.url))
@@ -19,9 +20,9 @@ export function countTests(source) {
 
 const args = process.argv.slice(2)
 const violationsFlag = args.indexOf('--violations')
-const violations = violationsFlag >= 0 ? Number(args[violationsFlag + 1]) : 0
+const violations = violationsFlag >= 0 ? Number(args[violationsFlag + 1]) : QUALITY_STATS.accessibilityViolations
 
-const files = (await readdir(SRC)).filter((name) => name.endsWith('.test.js'))
+const files = (await readdir(SRC, { recursive: true })).filter((name) => /\.test\.jsx?$/.test(name))
 let tests = 0
 for (const file of files) tests += countTests(await readFile(`${SRC}/${file}`, 'utf8'))
 
@@ -33,7 +34,7 @@ export const QUALITY_STATS = {
   tests: ${tests},
   testFiles: ${files.length},
   accessibilityViolations: ${violations},
-  auditedOn: '${today}',
+  auditedOn: '${violationsFlag >= 0 ? today : QUALITY_STATS.auditedOn}',
 }
 `)
 console.log(`Wrote ${tests} tests across ${files.length} files, ${violations} accessibility violations.`)

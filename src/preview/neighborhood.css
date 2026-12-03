@@ -1,0 +1,353 @@
+/* The neighborhood field guide. Shared by both 3D preview entries. */
+.neighborhood-theme {
+  --paper: oklch(97% .021 88);
+  --ink: oklch(33% .046 157);
+  --muted: oklch(45% .035 145);
+  --clay: oklch(47% .11 42);
+  --line: oklch(82% .035 105);
+  --sage: oklch(91% .045 112);
+  --sunflower: oklch(85% .11 83);
+  background: var(--paper);
+  color: var(--ink);
+}
+.neighborhood-theme :focus-visible { outline: 3px solid #8a4229; outline-offset: 4px; }
+.neighborhood-theme .eyebrow, .welcome-kicker { color: #495b3d; font-size: 11px; letter-spacing: .1em; font-weight: 700; }
+.neighborhood-theme .urgent-first { background: #f0dfcd; }
+.neighborhood-theme .urgent-first .wrap { font-size: 12px; }
+.neighborhood-theme .header { background: var(--paper); border-color: #dedcc8; }
+.neighborhood-theme .header-inner { height: 82px; }
+.neighborhood-theme .brand > span { font-size: 27px; }
+.neighborhood-theme .brand small { font-size: 8px; letter-spacing: .1em; margin-top: 7px; }
+.neighborhood-theme .brand > .flower { color: #a45e39; width: 38px; height: 38px; }
+.neighborhood-theme .nav > * { font-size: 14px; }
+.neighborhood-theme .nav > .active:after { height: 3px; border-radius: 50%; background: #b07443; }
+.neighborhood-theme .pill { border-radius: 24px 24px 24px 7px; min-height: 48px; padding: 0 22px; font-size: 14px; font-weight: 600; gap: 15px; }
+.neighborhood-theme .pill--dark { background: #294b38; color: #fcf4df; box-shadow: 0 3px 0 #1e362b; }
+.neighborhood-theme .pill--dark:hover { background: #3f6142; }
+.neighborhood-theme .support-nav { background: #efd08a; color: #2c432f; box-shadow: 0 3px 0 #b8a575; }
+.neighborhood-theme .support-nav:hover { background: #e6c373; }
+.neighborhood-theme .save-nav { min-width: 44px; font-size: 13px; }
+.neighborhood-theme .map-home-intro { display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,1fr); gap: 60px; padding-block: 29px 28px; }
+.welcome-kicker { display: inline-flex; align-items: center; gap: 8px; }
+.welcome-kicker > span { font-size: 20px; line-height: 1; color: #ad6540; }
+.neighborhood-theme .map-home-intro h1 { font-family: var(--serif); font-size: 49px; line-height: 1.06; font-weight: 500; letter-spacing: -.045em; margin: 12px 0; }
+.neighborhood-theme .map-home-intro h1 > span { white-space: nowrap; }
+.neighborhood-theme .map-home-intro h1 em { color: #974c2d; position: relative; font-style: italic; }
+.neighborhood-theme .map-home-intro h1 em::after { content: ''; position: absolute; left: 1%; right: -4%; bottom: -4px; height: 8px; border-top: 3px solid #d5aa6c; border-radius: 50%; transform: rotate(-3deg); }
+.neighborhood-theme .map-home-intro p { color: #516149; font-size: 14px; line-height: 1.6; margin: 0; }
+.neighborhood-theme .map-home-intro p br { display: none; }
+.neighborhood-theme .map-home-search { width: 100%; max-width: 550px; justify-self: end; position: relative; }
+.search-invitation { display: block; font-size: 14px; font-weight: 600; margin: 0 0 11px 5px; }
+.neighborhood-theme .search-form { border: 1.5px solid #71846a; border-radius: 32px; background: #fffaf0; box-shadow: 0 4px 0 #dad9ba; min-height: 64px; padding: 6px 7px 6px 20px; }
+.neighborhood-theme .search-form input { height: 44px; font-size: 14px; }
+.neighborhood-theme .search-form input::placeholder { color: #59654c; }
+.neighborhood-theme .search-form button { border-radius: 50%; width: 48px; height: 48px; background: #3c6248; }
+.neighborhood-theme .search-form button:hover { background: #294d38; }
+.neighborhood-theme .quick-links { gap: 6px 15px; justify-content: start; align-items: center; margin-top: 8px; }
+.neighborhood-theme .quick-links > span { font-size: 11px; color: #5c654d; }
+.neighborhood-theme .quick-links > button, .neighborhood-theme .quick-links > a { font-size: 12px; min-height: 36px; padding-block: 8px; text-decoration-color: #9d9f7a; }
+.search-neighbor-note { display: flex; gap: 8px; align-items: center; font-size: 11px; color: #5b654d; padding-left: 8px; }
+.search-neighbor-note > span { font-size: 20px; color: #a56944; }
+/* Frame the map as part of a field guide; leave the approved scene untouched. */
+.neighborhood-theme .event-explorer { padding-bottom: 30px; }
+.neighborhood-theme .explorer-heading { border-top: 1px dashed #b5bb9d; padding-top: 24px; }
+.neighborhood-theme .explorer-heading h2 { font-size: 39px; margin-top: 9px; }
+.neighborhood-theme .explorer-heading p { font-size: 13px; }
+.neighborhood-theme .explorer-heading .eyebrow { color: #855237; letter-spacing: .09em; font-size: 10px; }
+.neighborhood-theme .explorer-controls { padding-block: 19px 17px; gap: 10px 20px; }
+.neighborhood-theme .event-query { border-radius: 25px; border-color: #8a9b7b; }
+.neighborhood-theme .map-date-filters { padding: 3px; background: #e9e9d7; border-radius: 25px; }
+.neighborhood-theme .map-date-filters button { border-radius: 22px; min-height: 40px; }
+.neighborhood-theme .map-category-filters button { min-height: 40px; }
+.neighborhood-theme .map-event-list { background: #f7edd7; border-radius: 3px 25px 5px 5px; padding: 15px 19px 0; }
+.neighborhood-theme .map-list-heading { border-bottom-style: dashed; border-color: #b0b591; padding-bottom: 13px; }
+.neighborhood-theme .map-list-heading h3 { font-family: var(--serif); font-size: 25px; line-height: 1; font-weight: 500; letter-spacing: -.025em; }
+.neighborhood-theme .map-event-rows { max-height: 413px; }
+.neighborhood-theme .map-event-select { gap: 15px; padding: 17px 1px; }
+.neighborhood-theme .map-event-date { background: #fff9e9; border: 1px solid #c9bea3; width: 47px; padding: 7px 2px 5px; border-radius: 4px 4px 10px 10px; box-shadow: 0 2px 0 #d8ccb0; }
+.neighborhood-theme .map-event-date > span { color: #7c492e; font-size: 10px; }
+.neighborhood-theme .map-event-date > strong { color: #334c32; font-size: 31px; }
+.neighborhood-theme .map-event-summary > strong { font-size: 14px; }
+.neighborhood-theme .map-event-row { border-color: #d4ccb3; }
+.neighborhood-theme .map-event-row.is-selected { background: #e4eacd; }
+.neighborhood-theme .map-event-detail { padding-left: 63px; }
+.neighborhood-theme .map-sources { font-size: 12px; }
+/* A connected set of directions, with room for the illustrations to breathe. */
+.neighborhood-paths { position: relative; background: #e5eacd; margin-top: 24px; padding-block: 40px 47px; }
+.neighborhood-paths::before { content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 15px; background: #e5eacd; border-radius: 65% 35% 0 0 / 100% 100% 0 0; }
+.path-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+.path-heading h2 { font-size: 29px; font-weight: 500; letter-spacing: -.035em; }
+.path-options { display: grid; grid-template-columns: repeat(3,1fr); gap: 40px; position: relative; margin-top: 24px; }
+.neighborhood-trail { position: absolute; top: 33px; width: 100%; height: 75px; color: #9cae7c; pointer-events: none; }
+.path-options > button { display: flex; align-items: center; text-align: left; gap: 15px; padding: 10px 0; position: relative; min-width: 0; border-radius: 10px; }
+.path-picture { width: 94px; height: 94px; flex-shrink: 0; background: #f1e0b5; border-radius: 45% 53% 42% 52%; position: relative; }
+.path-options > button:nth-of-type(2) .path-picture { background: #eac6a1; border-radius: 54% 41% 48% 43%; }
+.path-options > button:nth-of-type(3) .path-picture { background: #c6d7b4; border-radius: 42% 49% 53% 44%; }
+.category-drawing { display: block; width: 100%; height: 100%; }
+.path-copy { display: flex; flex-direction: column; position: relative; background: #e5eacd; }
+.path-copy > strong { font-size: 17px; letter-spacing: -.025em; font-weight: 700; line-height: 1.3; }
+.path-copy > small { font-size: 12px; line-height: 1.6; color: #4c5c40; margin-top: 5px; max-width: 24ch; }
+.path-copy > span { font-size: 11px; display: inline-flex; align-items: center; gap: 6px; text-decoration: underline; text-underline-offset: 4px; margin-top: 12px; }
+.path-options > button:hover .path-copy > span { color: #82462c; text-decoration-thickness: 2px; }
+.path-options > button .path-picture { transition: transform 180ms cubic-bezier(.22,1,.36,1); }
+.path-options > button:hover .path-picture { transform: translateY(-3px); }
+/* An illustrated index instead of a repeated card grid. */
+.neighborhood-resources { display: grid; grid-template-columns: minmax(0,.86fr) minmax(0,1.3fr); gap: 90px; padding-block: 78px 50px; align-items: start; }
+.resource-introduction h2 { font-size: 53px; line-height: 1.02; font-weight: 480; letter-spacing: -.045em; margin: 20px 0; }
+.resource-introduction h2 em { font-weight: 450; color: #945534; }
+.resource-introduction > p { font-size: 15px; line-height: 1.65; max-width: 35ch; color: #54604a; }
+.neighborhood-theme .text-link { font-size: 13px; font-weight: 600; gap: 9px; }
+.resource-introduction > .text-link { margin-top: 12px; text-decoration: underline; text-decoration-color: #a7aa87; }
+.little-scene { width: 100%; height: auto; display: block; }
+.resource-introduction > .little-scene { max-width: 340px; margin-top: 20px; }
+.illustration-caption { display: block; font-size: 11px; color: #5a634b; margin: -4px 0 0 29px; }
+.resource-menu { padding-top: 3px; }
+.resource-menu > button { display: flex; align-items: center; gap: 20px; width: 100%; text-align: left; padding: 17px 5px 17px 0; border-bottom: 1px solid #c9ccb3; border-radius: 3px; }
+.resource-menu > button:first-child { border-top: 1px solid #c9ccb3; }
+.resource-menu-art { width: 70px; height: 70px; flex-shrink: 0; background: var(--resource-tint); border-radius: 47% 43% 48% 42%; }
+.resource-menu-copy { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.resource-menu-copy strong { font-family: var(--serif); font-size: 28px; letter-spacing: -.025em; font-weight: 500; line-height: 1.15; }
+.resource-menu-copy small { font-size: 13px; color: #53624b; line-height: 1.4; }
+.resource-menu-count { font-size: 11px; color: #54614b; white-space: nowrap; }
+.resource-menu-arrow { color: #4a6143; }
+.resource-menu > button:hover { background: #ecebd6; color: #753d26; }
+.resource-menu > button:hover .resource-menu-arrow { transform: translate(2px,-2px); }
+.resource-menu-arrow { transition: transform 180ms cubic-bezier(.22,1,.36,1); }
+.directory-note { display: flex; align-items: start; gap: 10px; padding: 22px 0; color: #536349; }
+.directory-note > svg { margin-top: 1px; }
+.directory-note p { font-size: 12px; line-height: 1.65; }
+.directory-note strong { font-weight: 500; }
+/* A folded-map invitation to the guided finder. */
+.neighborhood-guide { display: grid; grid-template-columns: 1fr 1.2fr; gap: 75px; align-items: center; margin-block: 25px 85px; padding: 39px 65px; position: relative; background: #efd9b0; border-radius: 55px 8px 55px 8px; }
+.guide-illustration { position: relative; }
+.guide-illustration .little-scene { max-width: 390px; }
+.guide-stamp { position: absolute; right: 1%; top: 0; border: 1px solid #90684a; border-radius: 50%; width: 90px; height: 90px; display: flex; justify-content: center; align-items: center; flex-direction: column; gap: 5px; font-size: 10px; text-align: center; line-height: 1.5; letter-spacing: .05em; color: #795136; transform: rotate(10deg); }
+.guide-copy h2 { font-size: 43px; font-weight: 500; line-height: 1.06; letter-spacing: -.04em; margin: 17px 0; }
+.guide-copy h2 em { color: #8b4d30; }
+.guide-copy > p { font-size: 14px; line-height: 1.7; color: #505a40; max-width: 43ch; margin-bottom: 24px; }
+.guide-reassurance { display: flex; gap: 6px; align-items: center; font-size: 11px; color: #525e43; margin-top: 17px; line-height: 1.5; }
+.neighborhood-theme .urgent-note { background: #f0dfcd; border: 0; }
+.neighborhood-theme .urgent-note .wrap { min-height: 82px; }
+.neighborhood-theme .urgent-note span, .neighborhood-theme .urgent-note a { font-size: 13px; }
+.neighborhood-theme footer { background: #264733; }
+.town-skyline { display: block; width: 100%; height: 90px; color: #264733; background: #f0dfcd; }
+.neighborhood-theme .footer-top { padding-top: 32px; padding-bottom: 40px; }
+.neighborhood-theme .footer-top p { font-size: 14px; line-height: 1.65; color: #e3e6cc; }
+.neighborhood-theme .footer-location { font-size: 12px; color: #c9d2b6; }
+.neighborhood-theme .footer-links > * { font-size: 14px; min-height: 44px; }
+.neighborhood-theme .footer-bottom { font-size: 11px; color: #d0d8bd; }
+.neighborhood-theme .footer-bottom > span:last-child { font-size: 9px; }
+.neighborhood-theme .motion-control { font-size: 12px; }
+.neighborhood-theme footer :focus-visible { outline-color: #f1cf84; }
+/* Carry the same visual language into directory, saved places and calendar. */
+.neighborhood-theme .listing-page { padding-top: 42px; }
+.neighborhood-listing-title { display: grid; grid-template-columns: minmax(0,1fr) 290px; align-items: center; gap: 60px; padding-bottom: 25px; border-bottom: 1px dashed #aab594; margin-bottom: 25px; }
+.neighborhood-theme .listing-title h1 { font-size: 59px; margin-block: 17px 20px; }
+.neighborhood-theme .listing-title p { max-width: 53ch; font-size: 15px; }
+.neighborhood-theme .directory-toolbar { border-bottom: 0; padding-bottom: 0; }
+.neighborhood-theme .directory-search { border-radius: 28px; border-color: #95a180; background: #fffaf0; }
+.neighborhood-theme .category-select select { border-radius: 27px; border-color: #95a180; background: #f0ecd7; padding-right: 44px; font-size: 14px; }
+.neighborhood-theme .results-caption { margin-block: 22px; font-size: 12px; color: #536249; }
+.neighborhood-theme .resource-row { grid-template-columns: 78px minmax(0,1fr) 100px; gap: 27px; padding-block: 31px; }
+.neighborhood-theme .resource-symbol { width: 76px; height: 76px; border-radius: 49% 42% 46% 44%; background: var(--resource-tint); }
+.neighborhood-theme .resource-main h2 { font-size: 29px; line-height: 1.2; margin-block: 10px; }
+.neighborhood-theme .resource-main > p { font-size: 14px; line-height: 1.7; }
+.neighborhood-theme .resource-kicker { font-size: 12px; color: #4f5c42; }
+.neighborhood-theme .resource-kicker > span { color: #895a39; }
+.neighborhood-theme .resource-location { font-size: 12px; }
+.neighborhood-theme .resource-actions { gap: 9px; }
+.neighborhood-theme .row-expand { background: #e1e8cb; border-radius: 50%; }
+.neighborhood-theme .is-saved { color: #8c4b2b; background: #f0ddae; }
+.neighborhood-theme .resource-row.is-expanded { background: #f1efd9; border-radius: 15px; padding-inline: 17px; }
+.neighborhood-theme .resource-details { border-color: #bec8a8; }
+.neighborhood-theme .resource-details dd { font-size: 14px; }
+.neighborhood-theme .resource-details dt, .neighborhood-theme .verified-note { font-size: 12px; }
+.neighborhood-theme .resource-details > p { font-size: 14px; }
+.neighborhood-theme .empty-state { border-radius: 70px 8px 70px 8px; background: #e8ecd5; padding-block: 55px; }
+.neighborhood-theme .empty-state > .flower { color: #a56f3b; }
+.neighborhood-theme .event-filters { border-bottom: 0; padding-bottom: 0; }
+.neighborhood-theme .event-filters button { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; border-color: #a6ad8d; }
+.neighborhood-theme .event-filters button i { width: 8px; height: 8px; border-radius: 50%; background: var(--event-color); }
+.neighborhood-theme .event-filters button[aria-pressed=true] { background: var(--event-tint); color: #2c4832; border: 2px solid var(--event-color); padding: 9px 19px; }
+.calendar-month { display: grid; grid-template-columns: 230px minmax(0,1fr); gap: 55px; border-top: 1px solid #b7bea0; padding-top: 30px; margin-top: 30px; }
+.calendar-month-heading { padding-top: 10px; }
+.calendar-month-heading > span { font-size: 13px; color: #775135; }
+.calendar-month-heading h2 { font-size: 43px; font-weight: 500; letter-spacing: -.04em; margin: 8px 0 13px; }
+.calendar-month-heading p { font-size: 14px; line-height: 1.65; color: #56634a; }
+.calendar-month-heading > .flower { color: #b4854c; margin-top: 30px; width: 55px; height: 55px; }
+.calendar-entry { display: grid; grid-template-columns: 78px minmax(0,1fr); gap: 27px; padding: 25px 0; border-bottom: 1px solid #c5cbb2; }
+.calendar-entry:first-child { padding-top: 0; }
+.calendar-date { padding: 12px 4px 10px; text-align: center; align-self: start; border: 1px solid #aeb397; border-radius: 7px 7px 20px 20px; background: var(--event-tint); box-shadow: 0 3px 0 #dbd9be; }
+.calendar-date span { display: block; font-size: 11px; text-transform: uppercase; line-height: 1.6; font-weight: 600; color: #53604b; }
+.calendar-date strong { font-family: var(--serif); font-size: 45px; line-height: 1.03; font-weight: 500; }
+.calendar-category { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.calendar-category > i { height: 7px; width: 7px; border-radius: 50%; background: var(--event-color); }
+.calendar-entry h3 { font-size: 27px; line-height: 1.2; letter-spacing: -.025em; margin-top: 10px; }
+.calendar-entry h3 button { font: inherit; text-align: left; padding: 0; }
+.calendar-entry-copy > p { font-size: 13px; margin-top: 10px; color: #526047; }
+.calendar-entry .event-place { font-size: 12px; margin-top: 9px; }
+.calendar-entry .event-more { font-size: 14px; }
+.calendar-entry .event-accessibility { font-size: 12px; }
+.calendar-entry-actions { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 10px; }
+.calendar-entry-actions > button { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; padding: 8px 0; font-size: 12px; }
+.calendar-entry-actions > button:first-child { text-decoration: underline; text-underline-offset: 4px; }
+.calendar-entry.is-expanded .calendar-entry-actions > button:first-child svg { transform: rotate(180deg); }
+@media (max-width: 1200px) {
+  .neighborhood-theme .map-home-intro { gap: 35px; }
+  .neighborhood-theme .map-home-intro h1 { font-size: 43px; }
+  .neighborhood-theme .explorer-layout { grid-template-columns: minmax(0,1.4fr) minmax(300px,1fr); gap: 22px; }
+  .path-options { gap: 25px; }
+  .path-picture { width: 77px; height: 77px; }
+  .path-copy > strong { font-size: 16px; }
+  .neighborhood-resources { gap: 55px; }
+  .resource-menu > button { gap: 14px; }
+  .resource-menu-copy strong { font-size: 25px; }
+  .neighborhood-guide { gap: 40px; padding-inline: 40px; }
+}
+@media (max-width: 1000px) {
+  .neighborhood-theme .brand > span { font-size: 24px; }
+  .neighborhood-theme .nav { gap: 20px; }
+  .neighborhood-theme .map-home-intro { gap: 25px; }
+  .neighborhood-theme .map-home-intro h1 { font-size: 40px; }
+  .neighborhood-theme .map-home-search .quick-links { gap: 2px 12px; }
+  .neighborhood-theme .quick-links > span { display: none; }
+  .search-neighbor-note { font-size: 10px; }
+  .path-options { gap: 25px; }
+  .path-options > button { display: block; }
+  .path-picture { display: block; margin-bottom: 14px; }
+  .path-copy > small { max-width: 25ch; }
+  .neighborhood-resources { gap: 36px; grid-template-columns: .85fr 1.25fr; padding-top: 60px; }
+  .resource-introduction h2 { font-size: 45px; }
+  .resource-menu-art { width: 57px; height: 57px; }
+  .resource-menu-copy strong { font-size: 23px; }
+  .resource-menu-copy small { font-size: 12px; }
+  .resource-menu-count { display: none; }
+  .resource-menu > button { padding-block: 20px; }
+  .neighborhood-guide { gap: 30px; padding: 35px; }
+  .guide-copy h2 { font-size: 37px; }
+  .guide-stamp { width: 74px; height: 74px; font-size: 9px; }
+  .neighborhood-listing-title { grid-template-columns: 1fr 210px; gap: 35px; }
+  .neighborhood-theme .listing-title h1 { font-size: 48px; }
+  .calendar-month { grid-template-columns: 180px minmax(0,1fr); gap: 30px; }
+  .calendar-month-heading h2 { font-size: 37px; }
+}
+@media (max-width: 800px) {
+  .neighborhood-theme .map-home-intro { display: block; padding-block: 27px 25px; }
+  .neighborhood-theme .map-home-intro h1 { font-size: 45px; }
+  .neighborhood-theme .map-home-search { margin: 24px 0 0; max-width: none; }
+  .neighborhood-theme .explorer-layout { grid-template-columns: 1fr; }
+  .neighborhood-theme .map-event-list { padding: 19px 23px 0; }
+  .neighborhood-theme .map-event-rows { max-height: none; }
+  .path-heading { display: block; }
+  .path-heading h2 { margin-top: 10px; }
+  .resource-introduction h2 { font-size: 40px; }
+  .resource-introduction > p { font-size: 13px; }
+  .resource-menu > button { gap: 11px; }
+  .resource-menu-copy strong { font-size: 22px; }
+  .neighborhood-theme .resource-row { grid-template-columns: 62px minmax(0,1fr) 95px; gap: 20px; }
+  .neighborhood-theme .resource-symbol { width: 60px; height: 60px; }
+}
+@media (max-width: 600px) {
+  .neighborhood-theme .header-inner { height: 76px; }
+  .neighborhood-theme .brand > span { font-size: 23px; }
+  .neighborhood-theme .brand > .flower { width: 32px; height: 32px; }
+  .neighborhood-theme .brand small { font-size: 7px; }
+  .neighborhood-theme .menu-toggle { width: 44px; }
+  .neighborhood-theme .header-actions { gap: 3px; }
+  .neighborhood-theme .nav { top: 76px; }
+  .neighborhood-theme .map-home-intro h1 { font-size: 39px; max-width: 16ch; line-height: 1.05; }
+  .neighborhood-theme .map-home-intro p { font-size: 13px; max-width: 34ch; }
+  .welcome-kicker { font-size: 10px; }
+  .neighborhood-theme .map-home-search { margin-top: 22px; }
+  .search-invitation { font-size: 13px; margin-bottom: 9px; }
+  .neighborhood-theme .search-form { padding-left: 14px; gap: 9px; min-height: 60px; }
+  .neighborhood-theme .search-form input { font-size: 12px; }
+  .neighborhood-theme .search-form button { width: 44px; height: 44px; }
+  .neighborhood-theme .map-home-search .quick-links { gap: 12px; justify-content: space-between; margin-top: 9px; }
+  .neighborhood-theme .quick-links > button, .neighborhood-theme .quick-links > a { font-size: 11px; }
+  .search-neighbor-note { font-size: 10px; padding-left: 2px; }
+  .neighborhood-theme .explorer-heading { padding-top: 22px; }
+  .neighborhood-theme .explorer-heading h2 { font-size: 33px; }
+  .neighborhood-theme .explorer-heading p { font-size: 12px; }
+  .neighborhood-theme .map-event-list { padding-inline: 13px; }
+  .neighborhood-theme .map-event-select { gap: 12px; }
+  .neighborhood-theme .map-event-date { width: 43px; }
+  .neighborhood-theme .map-event-detail { padding-left: 56px; padding-right: 8px; }
+  .neighborhood-theme .map-event-summary > strong { font-size: 14px; }
+  .neighborhood-theme .map-event-summary > span { font-size: 11px; }
+  .neighborhood-theme .map-sources { font-size: 11px; }
+  .neighborhood-paths { margin-top: 15px; padding-block: 29px 32px; }
+  .path-heading h2 { font-size: 27px; max-width: 20ch; }
+  .path-options { grid-template-columns: 1fr; gap: 19px; margin-top: 23px; }
+  .path-options > button { display: flex; gap: 20px; padding: 0; }
+  .path-picture { width: 84px; height: 84px; margin: 0; }
+  .path-copy > strong { font-size: 17px; }
+  .path-copy > small { font-size: 12px; }
+  .path-copy > span { margin-top: 8px; font-size: 11px; }
+  .neighborhood-trail { height: 82%; width: 84px; left: 0; top: 7%; transform: rotate(180deg); opacity: .65; }
+  .neighborhood-resources { display: block; padding-block: 48px 27px; }
+  .resource-introduction { position: relative; }
+  .resource-introduction h2 { font-size: 42px; margin-block: 17px; }
+  .resource-introduction > p { max-width: 31ch; font-size: 14px; }
+  .resource-introduction > .little-scene { max-width: 220px; margin: 7px 0 -8px auto; }
+  .illustration-caption { text-align: right; margin: 0; font-size: 10px; }
+  .resource-menu { margin-top: 24px; }
+  .resource-menu > button { padding-block: 18px; gap: 15px; }
+  .resource-menu-copy strong { font-size: 24px; }
+  .resource-menu-copy small { font-size: 12px; }
+  .resource-menu-art { width: 62px; height: 62px; }
+  .resource-menu-arrow { width: 18px; }
+  .directory-note p { font-size: 11px; }
+  .neighborhood-guide { grid-template-columns: 1fr; gap: 5px; padding: 23px 25px 30px; margin-block: 7px 46px; border-radius: 35px 8px 35px 8px; }
+  .guide-illustration { max-width: 290px; width: 100%; justify-self: center; }
+  .guide-illustration .little-scene { max-height: 205px; }
+  .guide-stamp { right: 0; top: 5px; }
+  .guide-copy h2 { font-size: 35px; margin-block: 15px; }
+  .guide-copy > p { font-size: 13px; line-height: 1.65; }
+  .guide-copy > .eyebrow { font-size: 9px; }
+  .guide-reassurance { font-size: 10px; align-items: start; }
+  .guide-reassurance svg { margin-top: 1px; }
+  .neighborhood-theme .urgent-note span, .neighborhood-theme .urgent-note a { font-size: 12px; }
+  .town-skyline { height: 65px; }
+  .neighborhood-theme .footer-top { padding-top: 24px; }
+  .neighborhood-theme .footer-top .brand > span { font-size: 27px; }
+  .neighborhood-theme .footer-top p { font-size: 14px; }
+  .neighborhood-theme .footer-location { font-size: 11px; }
+  .neighborhood-theme .footer-bottom > span:first-child { font-size: 11px; }
+  .neighborhood-theme .footer-bottom > span:last-child { font-size: 8px; }
+  .neighborhood-theme .listing-page { padding-top: 30px; }
+  .neighborhood-listing-title { display: block; position: relative; padding-bottom: 20px; }
+  .neighborhood-theme .listing-title h1 { font-size: 43px; margin-block: 16px; }
+  .neighborhood-theme .listing-title p { font-size: 14px; line-height: 1.65; max-width: 35ch; }
+  .neighborhood-listing-title > .little-scene { width: 165px; margin: 0 0 -10px auto; }
+  .neighborhood-theme .directory-search input { font-size: 13px; }
+  .neighborhood-theme .category-select select { font-size: 13px; }
+  .neighborhood-theme .results-caption { font-size: 11px; }
+  .neighborhood-theme .resource-row { grid-template-columns: minmax(0,1fr) 44px; gap: 11px; }
+  .neighborhood-theme .resource-symbol { display: none; }
+  .neighborhood-theme .resource-actions { justify-content: flex-start; }
+  .neighborhood-theme .resource-main h2 { font-size: 25px; }
+  .neighborhood-theme .resource-main > p { font-size: 13px; }
+  .neighborhood-theme .resource-kicker { font-size: 11px; }
+  .neighborhood-theme .resource-location { font-size: 11px; }
+  .neighborhood-theme .resource-row.is-expanded { padding-inline: 10px; }
+  .neighborhood-theme .resource-details { padding-top: 18px; }
+  .neighborhood-theme .resource-details > p, .neighborhood-theme .resource-details dd { font-size: 13px; }
+  .neighborhood-theme .verified-note { font-size: 11px; }
+  .calendar-month { grid-template-columns: 1fr; gap: 22px; padding-top: 20px; }
+  .calendar-month-heading { display: flex; align-items: baseline; gap: 10px; padding-top: 0; }
+  .calendar-month-heading h2 { order: -1; font-size: 32px; margin: 0; }
+  .calendar-month-heading p, .calendar-month-heading > .flower { display: none; }
+  .calendar-entry { grid-template-columns: 61px minmax(0,1fr); gap: 17px; }
+  .calendar-date { padding-block: 10px 8px; }
+  .calendar-date strong { font-size: 37px; }
+  .calendar-date span { font-size: 10px; }
+  .calendar-entry h3 { font-size: 23px; }
+  .calendar-entry .event-place { font-size: 11px; }
+  .calendar-entry-actions { gap: 17px; }
+  .calendar-entry-actions > button { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neighborhood-theme *, .neighborhood-theme *::before, .neighborhood-theme *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+html[data-preview-motion=reduced] .neighborhood-theme *, html[data-preview-motion=reduced] .neighborhood-theme *::before, html[data-preview-motion=reduced] .neighborhood-theme *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

@@ -1,5 +1,5 @@
 import { placeFor } from './distance.js'
-import { upcomingEvents } from './eventUtils.js'
+import { todayISO, upcomingEvents } from './eventUtils.js'
 
 /**
  * Every number the About page shows is computed here from the site's own data,
@@ -41,7 +41,7 @@ export function directoryMetrics(resourceList, eventList, now = new Date()) {
   const visitable = resourceList.filter((item) => placeFor(item)).length
   const reviewed = lastReviewed(resourceList)
   const reviewAge = reviewed ? daysSince(reviewed.toISOString(), now) : null
-  const upcoming = upcomingEvents(eventList).length
+  const upcoming = upcomingEvents(eventList, todayISO(now)).length
 
   return [
     {
