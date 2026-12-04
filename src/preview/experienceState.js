@@ -52,7 +52,7 @@ export function readSavedResources() {
   return [...new Set([...readArray(RESOURCE_KEY), ...readArray('waxhaw-preview-saved')])].filter(id => resources.some(r => r.id === id))
 }
 export function validSavedEvent(event) {
-  return event && typeof event.id === 'string' && typeof event.title === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(event.date) && Number.isFinite(Date.parse(`${event.date}T12:00:00Z`)) && typeof event.time === 'string' && typeof event.location === 'string' && /^https?:\/\//.test(event.sourceUrl)
+  return event && typeof event.id === 'string' && typeof event.title === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(event.date) && Number.isFinite(Date.parse(`${event.date}T12:00:00Z`)) && typeof event.time === 'string' && typeof event.location === 'string' && (event.sourceUrl === '' || /^https?:\/\//.test(event.sourceUrl))
 }
 export function readSavedEvents() { return readArray(EVENT_KEY).filter(validSavedEvent) }
 export function saveLocal(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true } catch { return false } }

@@ -1,6 +1,6 @@
 # Waxhaw Connect: implementation prompt
 
-Build a polished, working two-presentation community resource website within the existing React/Vite design preview. The audience includes residents seeking urgent help, practical services, and local activities. Preserve the approved illustrated isometric Waxhaw map and existing original application while this preview is evaluated.
+Build a polished, working two-presentation community resource website within the original React/Vite application at `/`. The audience includes residents seeking urgent help, practical services, and local activities. Preserve the approved illustrated isometric Waxhaw map. Use the original router, authentication, community-event subscriptions, moderation and profile state; the approved design must be the real frontend.
 
 ## Product and presentation
 
@@ -18,7 +18,7 @@ Scene: a resident opens this on a phone in daylight to find support or plans qui
 4. Use the original app's saved-resource key, migrate legacy preview saves once, and handle storage failures without breaking the session. Save event occurrences by ID with enough information to remain understandable after recurrence advances. Group saved events by date and label past events. This is a saved plan, not a routing engine.
 5. Share event query/category/date/venue/selection between Guide lists and Explore map. Group lights by location. Offer every map interaction through ordinary controls. Use factual library/park/town-place links even when a venue has no upcoming events.
 6. Keep urgent links visible on the first screen in both modes. Preserve reduced-motion settings separately; motion and darkness are not accessibility substitutes.
-7. Keep the original site's advanced tools available and explicitly identify their current-app handoff. Do not represent this preview as a complete migration of language, location, accounts, posting or comparison features.
+7. Keep all original tools in the same production shell: accounts, community event posting, the event planner, interest-based recommendations, moderation, language/accessibility preferences, distance and comparison. Do not send users to a separate preview or a different app to use them. Extend the shared event list to preserve personalized and distance ordering and moderation actions.
 
 ## Accessibility, performance and evidence
 

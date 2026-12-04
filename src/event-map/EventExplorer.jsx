@@ -80,7 +80,8 @@ function MapView({ groups, selectedId, onSelect, reducedMotion, onVisitResource 
   </div>
 }
 
-export default function EventExplorer({ events, onDownload, reducedMotion = false, today = todayISO(), mode = 'explore', state, onStateChange, savedEvents = [], onToggleSave, onVisitResource }) {
+export default function EventExplorer({ events, onDownload, reducedMotion = false, today = todayISO(), mode = 'explore', state, onStateChange, savedEvents = [], onToggleSave, onVisitResource, preserveOrder = false, renderEventMeta, renderEventActions, language = 'en', categoryLabels = {} }) {
+  const l = (en, es) => language === 'es' ? es : en
   const [localState, setLocalState] = useState({ category: 'All', range: 'All', query: '', selectedId: null, placeId: '' })
   const active = state || localState
   const { category, range, query, selectedId, placeId = '' } = active
@@ -93,7 +94,12 @@ export default function EventExplorer({ events, onDownload, reducedMotion = fals
   const venues = useMemo(() => groupEventsByPlace(events, today).groups, [events, today])
   const rows = useRef(new Map())
   const categories = useMemo(() => [...new Set(events.map(event => event.category))].sort(), [events])
-  const filtered = useMemo(() => filterMapEvents(events, { category, range, query, today }).filter(event => !placeId || eventPlace(event)?.id === placeId), [events, category, range, query, today, placeId])
+  const filtered = useMemo(() => {
+    const matches = filterMapEvents(events, { category, range, query, today }).filter(event => !placeId || eventPlace(event)?.id === placeId)
+    if (!preserveOrder) return matches
+    const ids = new Set(matches.map(event => event.id))
+    return events.filter(event => ids.has(event.id))
+  }, [events, category, range, query, today, placeId, preserveOrder])
   const { groups, unlocated } = useMemo(() => groupEventsByPlace(filtered, today), [filtered, today])
   const selected = filtered.some(event => event.id === selectedId) ? selectedId : null
   useEffect(() => { if (selectedId && !selected) setSelectedId(null) }, [selectedId, selected])
@@ -107,30 +113,31 @@ export default function EventExplorer({ events, onDownload, reducedMotion = fals
   }
   function reset() { change({ category: 'All', range: 'All', query: '', selectedId: '', placeId: '' }) }
   return <section className={`event-explorer wrap ${showMap ? 'explorer-spatial' : 'explorer-editorial'}`} aria-labelledby="explore-title">
-    <div className="explorer-heading"><div><span className="eyebrow">THE COMMUNITY CALENDAR</span><h2 id="explore-title">{showMap ? 'Meet you around town.' : 'Dates for your diary.'}</h2></div><p>{showMap ? 'Follow a light or choose an event below.' : 'Town meetings, local gatherings, and reasons to get together.'}<br/>Dates follow Eastern Time.</p></div>
+    <div className="explorer-heading"><div><span className="eyebrow">{l('THE COMMUNITY CALENDAR', 'EL CALENDARIO COMUNITARIO')}</span><h2 id="explore-title">{showMap ? l('Meet you around town.', 'Nos vemos en el pueblo.') : l('Dates for your diary.', 'Fechas para su agenda.')}</h2></div><p>{showMap ? l('Follow a light or choose an event below.', 'Siga una luz o elija un evento de la lista.') : l('Town meetings, local gatherings, and reasons to get together.', 'Reuniones, encuentros y motivos para compartir.')}<br/>{l('Dates follow Eastern Time.', 'Las fechas siguen la hora del este.')}</p></div>
     <div className="explorer-controls">
-      <div className="event-query"><Search size={18} aria-hidden="true"/><label htmlFor="map-event-search" className="sr-only">Search events</label><input type="search" id="map-event-search" placeholder="Search events or places" value={query} onChange={e => setQuery(e.target.value)}/>{query && <button aria-label="Clear event search" onClick={() => setQuery('')}><X size={17}/></button>}</div>
-      <div className="map-date-filters" role="group" aria-label="Event date range">{DATE_RANGES.map(name => <button key={name} aria-pressed={range === name} onClick={() => setRange(name)}>{name}</button>)}</div>
-      <label className="event-venue-filter">Location<select value={placeId} onChange={e => change({ placeId: e.target.value, selectedId: '' })}><option value="">All locations</option>{venues.map(venue => <option key={venue.id} value={venue.id}>{venue.name}</option>)}</select></label>
-      <div className="map-category-filters" role="group" aria-label="Event categories">{['All', ...categories].map(name => <button key={name} aria-pressed={category === name} onClick={() => setCategory(name)} style={{ '--category-color': categoryStyle(name).color, '--category-tint': categoryStyle(name).tint }}>{name !== 'All' && <span aria-hidden="true"/>}{name === 'All' ? 'All categories' : name}</button>)}</div>
+      <div className="event-query"><Search size={18} aria-hidden="true"/><label htmlFor="map-event-search" className="sr-only">{l('Search events', 'Buscar eventos')}</label><input type="search" id="map-event-search" placeholder={l('Search events or places', 'Buscar eventos o lugares')} value={query} onChange={e => setQuery(e.target.value)}/>{query && <button aria-label="Clear event search" onClick={() => setQuery('')}><X size={17}/></button>}</div>
+      <div className="map-date-filters" role="group" aria-label="Event date range">{DATE_RANGES.map(name => <button key={name} aria-pressed={range === name} onClick={() => setRange(name)}>{language === 'es' ? ({All: 'Todos', 'This week': 'Esta semana', 'This month': 'Este mes'}[name] || name) : name}</button>)}</div>
+      <label className="event-venue-filter">{l('Location', 'Lugar')}<select value={placeId} onChange={e => change({ placeId: e.target.value, selectedId: '' })}><option value="">{l('All locations', 'Todos los lugares')}</option>{venues.map(venue => <option key={venue.id} value={venue.id}>{venue.name}</option>)}</select></label>
+      <div className="map-category-filters" role="group" aria-label="Event categories">{['All', ...categories].map(name => <button key={name} aria-pressed={category === name} onClick={() => setCategory(name)} style={{ '--category-color': categoryStyle(name).color, '--category-tint': categoryStyle(name).tint }}>{name !== 'All' && <span aria-hidden="true"/>}{name === 'All' ? (language === 'es' ? 'Todas las categorías' : 'All categories') : categoryLabels[name] || name}</button>)}</div>
     </div>
     <div className="explorer-layout">
       {showMap && <MapView groups={groups} selectedId={selected} onSelect={select} reducedMotion={reducedMotion} onVisitResource={onVisitResource}/>}
       <div className="map-event-list" role="region" id="map-event-list" tabIndex={-1} aria-labelledby="event-results-title">
-        <div className="map-list-heading"><h3 id="event-results-title">Upcoming events</h3><span role="status" aria-live="polite">{filtered.length} {filtered.length === 1 ? 'event' : 'events'}</span></div>
+        <div className="map-list-heading"><h3 id="event-results-title">{l('Upcoming events', 'Próximos eventos')}</h3><span role="status" aria-live="polite">{filtered.length} {filtered.length === 1 ? l('event', 'evento') : l('events', 'eventos')}</span></div>
         <div className="map-event-rows">{filtered.map(event => {
           const open = selected === event.id
           const place = eventPlace(event)
           const date = new Date(`${event.date}T12:00:00Z`)
           return <article id={`map-event-${event.id}`} key={event.id} ref={node => { if (node) rows.current.set(event.id, node); else rows.current.delete(event.id) }} className={`map-event-row ${open ? 'is-selected' : ''}`} style={{ '--category-color': categoryStyle(event.category).color, '--category-tint': categoryStyle(event.category).tint }}>
             <button className="map-event-select" aria-label={`${event.category}: ${event.title}. ${formatEventDate(event)}, ${event.time}. ${event.location}`} aria-expanded={open} aria-controls={`event-detail-${event.id}`} onClick={() => select(open ? null : event.id)}>
-              <span className="map-event-date" aria-hidden="true"><span>{date.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })}</span><strong>{date.getUTCDate()}</strong></span>
-              <span className="map-event-summary"><span className="map-event-category"><i aria-hidden="true"/>{event.category}{open && <Check size={13} aria-label="Selected"/>}</span><strong>{event.title}</strong><span><span className="sr-only">{formatEventDate(event)}, </span>{event.time}</span><span className="event-venue"><MapPin size={12} aria-hidden="true"/>{event.location}</span></span><ChevronDown className="event-row-chevron" size={16} aria-hidden="true"/>
+              <span className="map-event-date" aria-hidden="true"><span>{date.toLocaleDateString(language, { month: 'short', timeZone: 'UTC' })}</span><strong>{date.getUTCDate()}</strong></span>
+              <span className="map-event-summary"><span className="map-event-category"><i aria-hidden="true"/>{categoryLabels[event.category] || event.category}{open && <Check size={13} aria-label="Selected"/>}</span><strong>{event.title}</strong><span><span className="sr-only">{formatEventDate(event)}, </span>{event.time}</span><span className="event-venue"><MapPin size={12} aria-hidden="true"/>{event.location}</span></span><ChevronDown className="event-row-chevron" size={16} aria-hidden="true"/>
             </button>
-            {open && <div className="map-event-detail" id={`event-detail-${event.id}`}><p>{event.description}</p>{event.address && !event.confidentialLocation && <p><strong>Where:</strong> {event.address}</p>}{!place ? <p className="map-location-note">Location not mapped. Check the organizer’s details for the venue.</p> : place.area && <p className="map-location-note">Light marks the downtown area. Check the organizer’s route and meeting point.</p>}{event.accessibility && <p>{event.accessibility}</p>}<div className="map-event-actions"><a href={event.sourceUrl} target="_blank" rel="noreferrer">Event details <ArrowUpRight size={15}/></a><button onClick={() => onDownload(event)}><CalendarPlus size={15}/> Calendar</button>{onToggleSave && <button aria-pressed={savedEvents.some(item => item.id === event.id)} onClick={() => onToggleSave(event)}><Bookmark size={15}/>{savedEvents.some(item => item.id === event.id) ? 'Saved to plan' : 'Save to plan'}</button>}</div></div>}
+            {renderEventMeta?.(event)}
+            {open && <div className="map-event-detail" id={`event-detail-${event.id}`}><p>{language === 'es' && event.descriptionEs ? event.descriptionEs : event.description}</p>{event.address && !event.confidentialLocation && <p><strong>Where:</strong> {event.address}</p>}{!place ? <p className="map-location-note">Location not mapped. Check the organizer’s details for the venue.</p> : place.area && <p className="map-location-note">Light marks the downtown area. Check the organizer’s route and meeting point.</p>}{event.accessibility && <p>{language === 'es' && event.accessibilityEs ? event.accessibilityEs : event.accessibility}</p>}<div className="map-event-actions">{event.sourceUrl && <a href={event.sourceUrl} target="_blank" rel="noreferrer">{language === 'es' ? 'Detalles del evento' : 'Event details'} <ArrowUpRight size={15}/></a>}<button onClick={() => onDownload(event)}><CalendarPlus size={15}/> {l('Calendar', 'Calendario')}</button>{onToggleSave && <button aria-pressed={savedEvents.some(item => item.id === event.id)} onClick={() => onToggleSave(event)}><Bookmark size={15}/>{savedEvents.some(item => item.id === event.id) ? l('Saved to plan', 'Guardado en su plan') : l('Save to plan', 'Guardar en su plan')}</button>}{renderEventActions?.(event)}</div></div>}
           </article>
         })}</div>
-        {!filtered.length && <div className="map-empty"><span aria-hidden="true">✳</span><h4>No events match just yet.</h4><p>Try another date range, category, or search.</p><button onClick={reset}>Show all upcoming events</button></div>}
+        {!filtered.length && <div className="map-empty"><span aria-hidden="true">✳</span><h4>{l('No events match just yet.', 'No hay eventos que coincidan.')}</h4><p>{l('Try another date range, category, or search.', 'Pruebe otra fecha, categoría o búsqueda.')}</p><button onClick={reset}>{l('Show all upcoming events', 'Mostrar todos los próximos eventos')}</button></div>}
         {showMap && unlocated.length > 0 && <p className="map-unlocated">{unlocated.length} {unlocated.length === 1 ? 'event is' : 'events are'} listed without a map light because the venue is outside this view or isn’t confirmed.</p>}
       </div>
     </div>

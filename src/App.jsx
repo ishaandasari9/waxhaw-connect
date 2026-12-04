@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
-  Accessibility, ArrowLeft, ArrowRight, Baby, BadgeCheck, Bookmark, BriefcaseBusiness, Building2, Bus, CalendarDays, Check, ChevronDown, CircleAlert, Clock3, Compass, ExternalLink, Eye, EyeOff, FileDown, Filter, Flag, Globe2, GraduationCap, HandHeart, HeartPulse, Home, House, Info, Languages, Leaf, LockKeyhole, LogIn, LogOut, Mail, MapPin, Menu, Minus, Moon, Phone, Plus, Printer, Search, Send, Settings2, ShieldCheck, Sparkles, Sun, Trash2, TreePine, UserRound, Users, Utensils, X, Zap,
+  Accessibility, ArrowLeft, ArrowRight, Baby, BadgeCheck, Bookmark, BriefcaseBusiness, Building2, Bus, CalendarDays, Check, ChevronDown, CircleAlert, Clock3, Compass, ExternalLink, Eye, EyeOff, FileDown, Filter, Flag, Globe2, GraduationCap, HandHeart, HeartPulse, Home, House, Info, Languages, Leaf, List, LockKeyhole, LogIn, LogOut, Mail, MapPin, Menu, Minus, Moon, Phone, Plus, Printer, Search, Send, Settings2, ShieldCheck, Sparkles, Sun, Trash2, TreePine, UserRound, Users, Utensils, X, Zap,
 } from 'lucide-react'
 import { categories, events, resources, sourceNotes, urgentLinks } from './data'
 import { canReport, isHidden, reportBlockedReason, visibleEvents } from './moderation'
@@ -11,6 +11,11 @@ import { SITE_HOME_TITLE, SITE_NAME, SITE_TAGLINE, pageTitle } from './siteConfi
 import {
   createAccount, isBackendConfigured, loadProfile, publishCommunityEvent, removeCommunityEvent, reportCommunityEvent, saveProfile, signInWithEmail, signOutCurrentUser, subscribeToAuth, subscribeToCommunityEvents,
 } from './backend'
+import NeighborhoodHome from './frontend/NeighborhoodHome.jsx'
+import EventExplorer, { useTownToday } from './event-map/EventExplorer.jsx'
+import { MODE_KEY, useSavedPlan, matchesResource } from './preview/experienceState.js'
+import { DATE_RANGES } from './eventMapData.js'
+import { CategoryMark } from './preview/NeighborhoodArt.jsx'
 import AssistLauncher from './AssistLauncher.jsx'
 import EventPlannerPage, { PLAN_DRAFT_KEY } from './EventPlanner.jsx'
 import PageHero from './PageHero.jsx'
@@ -274,7 +279,30 @@ function useResolvedTheme(theme) {
 }
 
 function App() {
-  const [saved, setSaved] = useStoredState('waxhaw-saved', [])
+  const [toast, setToast] = useState('')
+  const { saved, savedEvents, toggleSave: toggleSaved, toggleEvent } = useSavedPlan(setToast)
+  const [params, setParams] = useSearchParams()
+  const [preferredMode, setPreferredMode] = useState(() => {
+    try { return localStorage.getItem(MODE_KEY) === 'explore' ? 'explore' : 'guide' } catch { return 'guide' }
+  })
+  const mode = ['guide', 'explore'].includes(params.get('mode')) ? params.get('mode') : preferredMode
+  const changeMode = next => {
+    setPreferredMode(next)
+    try { localStorage.setItem(MODE_KEY, next) } catch { /* Keep the choice for this visit. */ }
+    setParams(current => { const updated = new URLSearchParams(current); updated.set('mode', next); return updated })
+  }
+  // Canonicalize the initial view so Back/Forward restores the prior view,
+  // including when the visitor first arrived without a mode query parameter.
+  useEffect(() => {
+    if (!['guide', 'explore'].includes(params.get('mode'))) {
+      setParams(current => { const next = new URLSearchParams(current); next.set('mode', preferredMode); return next }, { replace: true })
+    } else if (params.get('mode') !== preferredMode) {
+      const restored = params.get('mode')
+      setPreferredMode(restored)
+      try { localStorage.setItem(MODE_KEY, restored) } catch { /* Back/Forward still works for this visit. */ }
+    }
+  }, [params, preferredMode, setParams])
+  const today = useTownToday()
   const [language, setLanguage] = useStoredState('waxhaw-language', 'en')
   const [preferences, setPreferences] = useStoredState('waxhaw-accessibility', {
     text: 'normal', contrast: false, reducedMotion: false, theme: 'system',
@@ -287,7 +315,6 @@ function App() {
   const [authStatus, setAuthStatus] = useState(isBackendConfigured ? 'loading' : 'unavailable')
   const [postedEvents, setPostedEvents] = useState([])
   const [eventsNotice, setEventsNotice] = useState('')
-  const [toast, setToast] = useState('')
   const [online, setOnline] = useState(navigator.onLine)
   const distance = useDistanceState()
 
@@ -321,8 +348,8 @@ function App() {
   /* Recurring town meetings become dated listings here, so the calendar stays
      populated as events pass instead of emptying out. */
   const allEvents = useMemo(
-    () => visibleEvents([...expandEvents(events), ...postedEvents], authUser?.uid),
-    [postedEvents, authUser?.uid],
+    () => visibleEvents([...expandEvents(events, { today }), ...postedEvents], authUser?.uid),
+    [postedEvents, authUser?.uid, today],
   )
 
   useEffect(() => {
@@ -350,12 +377,6 @@ function App() {
     const timer = window.setTimeout(() => setToast(''), 3200)
     return () => window.clearTimeout(timer)
   }, [toast])
-
-  const toggleSaved = (id) => {
-    const exists = saved.includes(id)
-    setSaved(exists ? saved.filter((item) => item !== id) : [...saved, id])
-    setToast(exists ? 'Resource removed from your plan.' : 'Resource saved to your plan.')
-  }
 
   const toggleCompare = (id) => {
     if (compare.includes(id)) return setCompare(compare.filter((item) => item !== id))
@@ -403,7 +424,7 @@ function App() {
   }
 
   const value = {
-    saved, toggleSaved, compare, toggleCompare, language, setLanguage, preferences, setPreferences, theme, resolvedTheme,
+    saved, toggleSaved, savedEvents, toggleEvent, mode, changeMode, today, compare, toggleCompare, language, setLanguage, preferences, setPreferences, theme, resolvedTheme,
     setToast, t: copy[language], currentUser, authStatus, eventsNotice, allEvents, register, login,
     signOut, updateProfile, addPostedEvent, removePostedEvent, reportEvent,
   }
@@ -411,15 +432,17 @@ function App() {
   return (
     <AppContext.Provider value={value}>
     <DistanceContext.Provider value={distance}>
+    <div className={`live-site neighborhood-theme mode-${mode}`} data-resolved-theme={resolvedTheme}>
       <a className="skip-link" href="#main-content">Skip to main content</a>
       {!online && <div className="offline-banner" role="status"><Zap size={17} /> You’re offline. Saved information and previously visited pages remain available.</div>}
       <Header />
       <ScrollToTop />
-      <main id="main-content">
+      <main id="main-content" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/resources" element={<ResourcesPage />} />
           <Route path="/resources/:resourceId" element={<ResourceDetailPage />} />
+          <Route path="/search" element={<SearchPage />} />
           <Route path="/finder" element={<FinderPage />} />
           <Route path="/events" element={<EventsPage />} />
           <Route path="/events/plan" element={<EventPlannerPage language={language} copy={copy[language].eventPlanner} />} />
@@ -436,6 +459,7 @@ function App() {
       <AssistLauncher copy={copy[language].assist} renderResource={(resource) => <ResourceCard resource={resource} compact />} raised={compare.length > 0} />
       <Footer />
       <div className={`toast ${toast ? 'is-visible' : ''}`} role="status" aria-live="polite">{toast}</div>
+    </div>
     </DistanceContext.Provider>
     </AppContext.Provider>
   )
@@ -448,7 +472,7 @@ function ScrollToTop() {
     window.scrollTo({ top: 0, behavior: 'instant' })
     const routeTitles = Object.fromEntries(Object.entries(t.pageTitles).map(([route, label]) => [route, route === '/' ? SITE_HOME_TITLE : pageTitle(label)]))
     const detailResource = pathname.startsWith('/resources/') ? resources.find((item) => `/resources/${item.id}` === pathname) : null
-    document.title = detailResource ? pageTitle(detailResource.name) : (routeTitles[pathname] || pageTitle('Page not found'))
+    document.title = detailResource ? pageTitle(detailResource.name) : (routeTitles[pathname] || pageTitle(pathname === '/search' ? 'Search' : 'Page not found'))
   }, [pathname, t])
   return null
 }
@@ -456,15 +480,16 @@ function ScrollToTop() {
 function BrandMark({ compact = false }) {
   return (
     <Link className={`brand ${compact ? 'brand--compact' : ''}`} to="/" aria-label={`${SITE_NAME} home`}>
-      <span className="brand__mark" aria-hidden="true"><Leaf /><span /></span>
+      <span className="brand__mark" aria-hidden="true"><svg viewBox="0 0 48 48">{Array.from({ length: 8 }, (_, i) => <ellipse key={i} cx="24" cy="12" rx="3.5" ry="9.5" fill="currentColor" transform={`rotate(${i * 45} 24 24)`}/>)}<circle cx="24" cy="24" r="3" fill="currentColor"/></svg></span>
       <span><strong>{SITE_NAME}</strong><small>{SITE_TAGLINE}</small></span>
     </Link>
   )
 }
 
 function Header() {
-  const { saved, language, setLanguage, preferences, setPreferences, theme, resolvedTheme, currentUser, t } = useContext(AppContext)
+  const { saved, savedEvents, mode, changeMode, language, setLanguage, preferences, setPreferences, theme, resolvedTheme, currentUser, t } = useContext(AppContext)
   const [menuOpen, setMenuOpen] = useState(false)
+  const menuButton = useRef(null)
   const isDark = resolvedTheme === 'dark'
   const setTheme = (value) => setPreferences({ ...preferences, theme: value })
   const [accessOpen, setAccessOpen] = useState(false)
@@ -476,6 +501,7 @@ function Header() {
   ]
   return (
     <>
+      <div className="urgent-first"><div className="wrap"><Link to="/urgent"><strong>{language === 'es' ? '¿Ayuda urgente?' : 'Need urgent help?'}</strong></Link>{urgentLinks.slice(0, 3).map(item => <a key={item.label} href={`tel:${item.phone}`}>{item.phone === '7042837233' && 'Turning Point · '}{language === 'es' ? item.labelEs : item.label} · <b>{item.phone.length === 10 ? `${item.phone.slice(0,3)}-${item.phone.slice(3,6)}-${item.phone.slice(6)}` : item.phone}</b></a>)}</div></div>
       <div className="utility-bar">
         <span><MapPin size={15} /> {t.location}</span>
         <span className="utility-tagline">{t.tagline}</span>
@@ -496,15 +522,16 @@ function Header() {
       </div>
       <header className="site-header">
         <BrandMark />
-        <button className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="main-navigation" aria-label="Toggle navigation">
+        <button ref={menuButton} className="menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="main-navigation" aria-label="Toggle navigation">
           {menuOpen ? <X /> : <Menu />}
         </button>
-        <nav id="main-navigation" className={menuOpen ? 'nav nav--open' : 'nav'} aria-label="Main navigation">
+        <nav onKeyDown={event => { if (event.key === 'Escape') { setMenuOpen(false); menuButton.current?.focus() } }} id="main-navigation" className={menuOpen ? 'nav nav--open' : 'nav'} aria-label="Main navigation">
           {navItems.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
-          <NavLink className="saved-nav" to="/saved"><Bookmark size={18} /> {t.saved} <span>{saved.length}</span></NavLink>
-          <Link className="button button--primary nav-search" to="/resources"><Search size={18} /> {t.search}</Link>
+          <NavLink className="saved-nav" to="/saved"><Bookmark size={18} /> {t.saved} <span>{saved.length + savedEvents.length}</span></NavLink>
+          <Link className="button button--primary nav-search" to="/search"><Search size={18} /> {t.search}</Link>
         </nav>
       </header>
+      <div className="experience-bar"><div className="wrap"><span className="experience-context">{language === 'es' ? 'Su comunidad, a su manera.' : mode === 'guide' ? 'The local directory, at your pace.' : 'A little town. A lot to discover.'}</span><div className="mode-switch" role="group" aria-label={language === 'es' ? 'Vista del sitio' : 'Website view'}><button aria-pressed={mode === 'guide'} onClick={() => changeMode('guide')}><List size={16}/>{language === 'es' ? 'Guía local' : 'Local Guide'}</button><button aria-pressed={mode === 'explore'} onClick={() => changeMode('explore')}><Compass size={16}/>{language === 'es' ? 'Explorar' : 'Explore'}</button></div></div></div>
       {accessOpen && (
         <section id="accessibility-panel" className="access-panel" aria-label="Accessibility settings">
           <div>
@@ -538,88 +565,49 @@ function Header() {
   )
 }
 
-function Townscape() {
-  return (
-    <svg className="townscape" viewBox="0 0 1440 330" role="img" aria-label="An illustrated Waxhaw townscape with trees, paths, neighbors, a water tower and downtown buildings">
-      <defs>
-        <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="currentColor" opacity=".12" /></pattern>
-      </defs>
-      <path className="sky-wash" d="M0 40C230 85 315 5 500 50s340 30 510 0 282-4 430 36v244H0z" />
-      <path className="land" d="M0 260c180-40 330 20 500-10 190-35 320-10 475 18 170 31 310-12 465-38v100H0z" />
-      <path className="path" d="M560 330c105-66 150-109 244-124 82-13 145 5 232 39" />
-      <g className="trees">
-        {[70, 145, 1210, 1300, 1370].map((x, i) => <g key={x} transform={`translate(${x} ${220 - (i % 2) * 18})`}><path d="M0 80V25" /><circle cy="12" r="34" /><circle cx="-24" cy="30" r="25" /><circle cx="24" cy="32" r="28" /></g>)}
-      </g>
-      <g className="water-tower" transform="translate(1088 105)"><ellipse cx="42" cy="18" rx="38" ry="13" /><path d="M5 20h74l-9 62H15z" /><path d="M22 82 8 163M61 82l15 81M17 115h49M12 145h60" /><text x="42" y="56" textAnchor="middle">WAXHAW</text></g>
-      <g className="buildings" transform="translate(1175 184)"><path d="M0 34h76v108H0zM78 0h92v142H78zM172 25h70v117h-70z" /><path d="M12 56h15v25H12zm28 0h15v25H40zm56-28h18v30H96zm32 0h18v30h-18zm62 20h14v24h-14zm25 0h14v24h-14z" /></g>
-      <g className="people" transform="translate(220 246)"><circle cx="0" cy="0" r="8" /><path d="M0 8v32m0-18-15 12m15-12 16 9m-16 9-12 26m12-26 14 26" /><circle cx="80" cy="8" r="7" /><path d="M80 15v28m0-17-11 10m11-10 12 7m-12 10-9 22m9-22 11 22" /></g>
-      <rect className="texture" width="1440" height="330" fill="url(#dots)" />
-    </svg>
-  )
+function downloadEvent(event) {
+  const url = URL.createObjectURL(new Blob([buildIcs(event)], { type: 'text/calendar;charset=utf-8' }))
+  const link = document.createElement('a')
+  link.href = url; link.download = `${event.id}.ics`; link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-function HeroSearch() {
-  const { t } = useContext(AppContext)
+function GlobalSearch() {
+  const { language, t } = useContext(AppContext)
+  const [params] = useSearchParams()
+  const [query, setQuery] = useState(params.get('q') || '')
   const navigate = useNavigate()
-  const [query, setQuery] = useState('')
-  const submit = (event) => {
-    event.preventDefault()
-    navigate(`/resources${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''}`)
-  }
-  return (
-    <form className="hero-search" onSubmit={submit} role="search">
-      <label htmlFor="home-search">{t.searchLabel}</label>
-      <div><Search aria-hidden="true" /><input id="home-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchPlaceholder} /><button type="submit">{t.search}<ArrowRight size={18} /></button></div>
-    </form>
-  )
+  return <div className="map-home-search"><label className="search-invitation" htmlFor="global-query">{language === 'es' ? 'Buscar recursos y eventos' : 'Search resources and events'}</label><form className="search-form" role="search" onSubmit={e => { e.preventDefault(); navigate(`/search?q=${encodeURIComponent(query.trim())}`) }}><Search size={21} aria-hidden="true"/><input id="global-query" value={query} onChange={e => setQuery(e.target.value)} placeholder={language === 'es' ? 'Comida, biblioteca o una reunión' : 'Try food, library, or a town meeting'}/><button aria-label={t.search}><ArrowRight size={22}/></button></form><div className="quick-links"><Link to="/resources?category=basic-needs">{language === 'es' ? 'Comida y necesidades básicas' : 'Food & essentials'}</Link><Link to="/resources?category=families">{language === 'es' ? 'Apoyo familiar' : 'Family support'}</Link><Link to="/events">{language === 'es' ? 'Buscar un evento' : 'Find an event'}</Link></div></div>
+}
+
+function SharedCalendar({ items, preserveOrder = false, renderEventMeta, renderEventActions }) {
+  const { allEvents, mode, today, savedEvents, toggleEvent, preferences, language, t } = useContext(AppContext)
+  const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const state = { query: params.get('eq') || '', category: params.get('ec') || 'All', range: DATE_RANGES.includes(params.get('range')) ? params.get('range') : 'All', selectedId: params.get('event') || '', placeId: params.get('place') || '' }
+  const update = patch => setParams(current => {
+    const next = new URLSearchParams(current)
+    const keys = { query: 'eq', category: 'ec', selectedId: 'event', placeId: 'place', range: 'range' }
+    Object.entries(patch).forEach(([key, value]) => value ? next.set(keys[key], value) : next.delete(keys[key]))
+    return next
+  }, { replace: true })
+  return <EventExplorer events={upcomingEvents(items || allEvents, today)} today={today} mode={mode} state={state} onStateChange={update} reducedMotion={preferences.reducedMotion} savedEvents={savedEvents} onToggleSave={toggleEvent} onDownload={downloadEvent} onVisitResource={id => navigate(`/resources/${id}`)} preserveOrder={preserveOrder} renderEventMeta={renderEventMeta} renderEventActions={renderEventActions} language={language} categoryLabels={t.eventCategories}/>
 }
 
 function HomePage() {
-  const { t, language } = useContext(AppContext)
-  return (
-    <>
-      <section className="hero">
-        <Townscape />
-        <div className="hero__content">
-          <span className="eyebrow"><MapPin size={15} /> {t.location}</span>
-          <h1>{language === 'es' ? <>Encuentre apoyo. Participe.<br />Siéntase en casa.</> : <>Find support. Join in.<br />Feel at home.</>}</h1>
-          <p>{t.heroSub}</p>
-          <HeroSearch />
-          <div className="popular-searches"><strong>{language === 'en' ? 'Popular searches:' : 'Búsquedas populares:'}</strong>{t.popularSearches.map((item) => <Link key={item} to={`/resources?q=${encodeURIComponent(item)}`}>{item}</Link>)}</div>
-        </div>
-      </section>
-      <section className="section home-location distance-bar" aria-labelledby="home-location-title">
-        <div className="home-location__intro">
-          <span className="eyebrow">{t.homeLocation.eyebrow}</span>
-          <h2 id="home-location-title">{t.homeLocation.title}</h2>
-          <p>{t.homeLocation.intro}</p>
-        </div>
-        <LocationPicker compact labels={t.distance} />
-      </section>
-      <UrgentBand />
-      <section className="section category-section">
-        <div className="section-heading"><div><span className="eyebrow">For every stage of life</span><h2>{t.explore}</h2><p>{t.exploreSub}</p></div><Link to="/resources">{t.viewAll}<ArrowRight size={17} /></Link></div>
-        <div className="category-rail">
-          {categories.map((category) => {
-            const Icon = categoryIcons[category.id]
-            return <Link key={category.id} to={`/resources?category=${category.id}`}><span><Icon /></span><strong>{language === 'es' ? category.labelEs : category.label}</strong><small>{language === 'es' ? category.blurbEs : category.blurb}</small></Link>
-          })}
-        </div>
-      </section>
-      <section className="section home-grid">
-        <div className="guide-feature">
-          <div className="guide-copy"><span className="feature-icon"><Compass /></span><h2>{t.guide}</h2><p>{t.guideSub}</p><Link className="button button--primary" to="/finder">Start the guided finder <ArrowRight size={18} /></Link></div>
-          <WayfindingSign />
-        </div>
-        <FeaturedResource />
-        <div className="home-grid__side">
-          <SavedPreview />
-          <EventsPreview />
-        </div>
-      </section>
-      <section className="trust-strip"><ShieldCheck /><div><strong>{t.trust.title}</strong><span>{t.trust.body}</span></div><Link to="/about#sources">{t.trust.link} <ArrowRight size={17} /></Link></section>
-    </>
-  )
+  const { mode, language, t, currentUser, eventsNotice } = useContext(AppContext)
+  const navigate = useNavigate()
+  const go = view => navigate(view === 'home' ? '/' : `/${view}`)
+  return <><NeighborhoodHome mode={mode} language={language} search={<GlobalSearch/>} explorer={<><SharedCalendar/><div className="wrap calendar-paths"><Link className="text-link" to="/events/new"><Plus size={18}/>{t.eventsPage.post}</Link><Link className="text-link" to="/events">{currentUser ? t.eventsPage.forYou : t.eventsPage.discover}<ArrowRight size={18}/></Link></div>{eventsNotice && <p className="wrap freshness-note" role="status">{eventsNotice}</p>}</>} navigate={go} browse={category => navigate(`/resources?category=${category}`)}/></>
+}
+
+function SearchPage() {
+  const { allEvents, language, t } = useContext(AppContext)
+  const [params] = useSearchParams()
+  const query = params.get('q') || ''
+  const found = resources.filter(resource => matchesResource(resource, query) || (language === 'es' && resource.descriptionEs.toLowerCase().includes(query.toLowerCase())))
+  const eventResults = allEvents.filter(event => query.toLowerCase().trim().split(/\s+/).every(word => `${event.title} ${event.description} ${event.descriptionEs || ''} ${event.location}`.toLowerCase().includes(word)))
+  return <><PageHero eyebrow={language === 'es' ? 'BUSCAR EN WAXHAW' : 'SEARCH WAXHAW'} title={language === 'es' ? 'Encuentre su próximo paso.' : 'Find your next step.'} compact><GlobalSearch/></PageHero><section className="section search-resource-results"><div className="result-group-heading"><h2>{t.resources}</h2><span role="status">{found.length} {language === 'es' ? 'resultados' : 'results'}</span></div>{found.length ? <div className="resource-list">{found.map(resource => <ResourceCard key={resource.id} resource={resource}/>)}</div> : <p>{language === 'es' ? 'Pruebe otra búsqueda.' : 'No resources match. Try a broader search.'}</p>}</section><SharedCalendar items={eventResults}/></>
 }
 
 function UrgentBand() {
@@ -698,10 +686,9 @@ function SourceBadge() {
 function ResourceCard({ resource, compact = false }) {
   const { saved, toggleSaved, compare, toggleCompare, language, t } = useContext(AppContext)
   const open = isOpen(resource)
-  const Icon = categoryIcons[resource.category] || Building2
   return (
     <article className={`resource-card ${compact ? 'resource-card--compact' : ''}`}>
-      <div className="resource-card__top"><span className={`category-symbol category-symbol--${resource.category}`}><Icon /></span><div className="resource-card__badges"><SourceBadge />{open !== null && <span className={open ? 'open-badge' : 'closed-badge'}>{open ? t.openNow : t.closedNow}</span>}</div></div>
+      <div className="resource-card__top"><span className={`category-symbol category-symbol--${resource.category}`}><CategoryMark kind={resource.category}/></span><div className="resource-card__badges"><SourceBadge />{open !== null && <span className={open ? 'open-badge' : 'closed-badge'}>{open ? t.openNow : t.closedNow}</span>}</div></div>
       <div><span className="resource-card__category">{categories.find((item) => item.id === resource.category)?.[language === 'es' ? 'labelEs' : 'label']}</span><h2><Link to={`/resources/${resource.id}`}>{resource.name}</Link></h2><p>{language === 'es' ? resource.descriptionEs : resource.description}</p></div>
       <div className="resource-meta"><span><MapPin /> {resource.location}</span><DistanceTag item={resource} labels={t.distance} /><span><Clock3 /> {resource.hours}</span><span><Info /> {resource.cost}</span></div>
       <div className="tag-list">{resource.audiences.slice(0, 3).map((tag) => <span key={tag}>{tag}</span>)}</div>
@@ -772,7 +759,6 @@ function ResourceDetailPage() {
   const resource = resources.find((item) => item.id === resourceId)
   const { saved, toggleSaved, language, t } = useContext(AppContext)
   if (!resource) return <NotFoundPage />
-  const Icon = categoryIcons[resource.category] || Building2
   const related = resources.filter((item) => item.category === resource.category && item.id !== resource.id).slice(0, 3)
   const open = isOpen(resource)
   return (
@@ -823,27 +809,18 @@ function FinderPage() {
 }
 
 function EventsPage() {
-  const [filter, setFilter] = useState('All')
-  const { allEvents, currentUser, removePostedEvent, reportEvent, setToast, eventsNotice, language, t } = useContext(AppContext)
+  const { allEvents, currentUser, removePostedEvent, setToast, eventsNotice, language, t, today } = useContext(AppContext)
   const [feed, setFeed] = useState(currentUser?.personalized && currentUser.interests?.length ? 'For you' : 'All events')
+  useEffect(() => { setFeed(currentUser?.personalized && currentUser.interests?.length ? 'For you' : 'All events') }, [currentUser?.id, currentUser?.personalized, currentUser?.interests?.join(',')])
   const [params] = useSearchParams()
   useEffect(() => {
     if (params.get('posted') === '1') setToast(t.eventsPage.postedToast)
   }, [params, setToast, t.eventsPage.postedToast])
-  const upcoming = useMemo(() => upcomingEvents(allEvents), [allEvents])
+  const upcoming = useMemo(() => upcomingEvents(allEvents, today), [allEvents, today])
   const rankedEvents = feed === 'For you' ? rankEventsForUser(upcoming, currentUser?.interests) : [...upcoming].sort((a, b) => a.date.localeCompare(b.date))
   const { origin } = useContext(DistanceContext)
   const [nearestFirst, setNearestFirst] = useState(false)
-  const categoryFiltered = filter === 'All' ? rankedEvents : rankedEvents.filter((event) => event.category === filter)
-  const filtered = arrangeByDistance(categoryFiltered, origin, { sort: nearestFirst })
-  const downloadCalendar = (eventItem) => {
-    const ics = buildIcs(eventItem)
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }))
-    link.download = `${eventItem.id}.ics`
-    link.click()
-    URL.revokeObjectURL(link.href)
-  }
+  const filtered = arrangeByDistance(rankedEvents, origin, { sort: nearestFirst })
   return (
     <>
       <PageHero eyebrow={t.eventsPage.eyebrow} title={t.eventsPage.title} intro={t.eventsPage.intro} compact>
@@ -861,19 +838,11 @@ function EventsPage() {
             <span className="recommendation-icon"><Sparkles /></span><div><span className="eyebrow">{t.eventsPage.makeYours}</span><h2 id="recommendation-title">{t.eventsPage.discover}</h2><p>{t.eventsPage.discoverIntro}</p></div><Link className="button button--secondary" to="/login?returnTo=/events">{t.eventsPage.create}</Link>
           </section>
         )}
-        <div className="distance-bar distance-bar--events"><LocationPicker compact labels={t.distance} /><DistanceOptions sort={nearestFirst} onSort={setNearestFirst} showWithin={false} defaultLabel={feed === 'For you' ? t.eventsPage.best : t.eventsPage.soonest} labels={t.distance} /></div>
+        <details className="event-distance"><summary>{language === 'es' ? 'Ordenar por distancia (opcional)' : 'Sort by distance (optional)'}</summary><div className="distance-bar distance-bar--events"><LocationPicker compact labels={t.distance} /><DistanceOptions sort={nearestFirst} onSort={setNearestFirst} showWithin={false} defaultLabel={feed === 'For you' ? t.eventsPage.best : t.eventsPage.soonest} labels={t.distance} /></div></details>
         <div className="event-controls">
           {currentUser?.personalized && currentUser?.interests?.length > 0 && <div className="feed-tabs" aria-label={t.eventsPage.chooseFeed}>{['For you', 'All events'].map((item) => <button key={item} className={feed === item ? 'is-active' : ''} onClick={() => setFeed(item)} aria-pressed={feed === item}>{item === 'For you' ? t.eventsPage.forYou : t.eventsPage.allEvents}</button>)}</div>}
-          <div className="filter-pills" aria-label={t.eventsPage.filter}>{['All', ...new Set(upcoming.map((event) => event.category))].map((item) => <button key={item} className={filter === item ? 'is-active' : ''} onClick={() => setFilter(item)} aria-pressed={filter === item}>{item === 'All' ? t.eventsPage.all : t.eventCategories[item] || item}</button>)}</div>
         </div>
-        <div className="event-list">{filtered.map((event) => {
-          const date = new Date(`${event.date}T12:00:00`)
-          const reason = feed === 'For you' && currentUser?.interests?.includes(event.category)
-            ? (language === 'es' ? t.eventsPage.because.replace('{category}', (t.eventCategories[event.category] || event.category).toLowerCase()) : getRecommendationReason(event, currentUser.interests))
-            : ''
-          return <article key={event.id} className="event-card"><time dateTime={event.date}><strong>{date.toLocaleDateString(language, { month: 'short' })}</strong><span>{date.getDate()}</span><small>{date.toLocaleDateString(language, { weekday: 'short' })}</small></time><div><div className="event-labels"><span className="event-category">{t.eventCategories[event.category] || event.category}</span>{event.communitySubmitted && <span className="community-badge"><Users /> {t.eventsPage.submitted}</span>}{reason && <span className="match-reason"><Sparkles /> {reason}</span>}</div><h2>{event.title}</h2><p>{language === 'es' && event.descriptionEs ? event.descriptionEs : event.description}</p><div className="event-facts"><span><Clock3 /> {event.time}</span><span><MapPin /> {event.location}</span><DistanceTag item={event} labels={t.distance} /><span><Accessibility /> {language === 'es' && event.accessibilityEs ? event.accessibilityEs : event.accessibility}</span></div>{isHidden(event) && <p className="hidden-notice" role="status"><EyeOff aria-hidden="true" /> {t.eventsPage.hiddenNotice}</p>}{event.communitySubmitted && <small className="submitted-by">{t.eventsPage.postedBy.replace('{organizer}', event.organizer)}</small>}</div><div className="event-actions"><button className="button button--secondary" onClick={() => downloadCalendar(event)}><CalendarDays /> {t.eventsPage.addCalendar}</button><DirectionsLink item={event} className="text-link" labels={t.distance} />{event.sourceUrl && <a className="text-link" href={event.sourceUrl} target="_blank" rel="noreferrer">{event.communitySubmitted ? t.eventsPage.eventLink : t.eventsPage.official} <ExternalLink /></a>}<ReportControl event={event} />{currentUser && event.communitySubmitted && event.organizerId === currentUser.id && <button className="text-button text-button--danger" onClick={() => removePostedEvent(event.id)}><Trash2 /> {t.eventsPage.remove}</button>}</div></article>
-        })}</div>
-        {!filtered.length && <div className="empty-state"><CalendarDays /><h2>{t.eventsPage.empty}</h2><p>{t.eventsPage.emptyIntro}</p></div>}
+        <SharedCalendar items={filtered} preserveOrder renderEventMeta={event => <div className="event-labels">{event.communitySubmitted && <span className="community-badge"><Users size={15}/>{t.eventsPage.submitted}</span>}{feed === 'For you' && currentUser?.interests?.includes(event.category) && <span className="match-reason"><Sparkles size={15}/>{language === 'es' ? t.eventsPage.because.replace('{category}', t.eventCategories[event.category] || event.category) : getRecommendationReason(event, currentUser.interests)}</span>}<DistanceTag item={event} labels={t.distance}/>{isHidden(event) && <span className="hidden-notice">{t.eventsPage.hiddenNotice}</span>}</div>} renderEventActions={event => <><DirectionsLink item={event} className="text-link" labels={t.distance}/><ReportControl event={event}/>{event.communitySubmitted && <small className="submitted-by">{t.eventsPage.postedBy.replace('{organizer}', event.organizer)}</small>}{currentUser && event.communitySubmitted && event.organizerId === currentUser.id && <button className="text-button text-button--danger" onClick={() => removePostedEvent(event.id)}><Trash2 size={16}/>{t.eventsPage.remove}</button>}</>}/>
         {eventsNotice && <p className="freshness-note" role="status"><CircleAlert /> {eventsNotice}</p>}
         <p className="freshness-note"><Info /> {t.eventsPage.note}</p>
       </section>
@@ -1000,12 +969,14 @@ function PostEventPage() {
 }
 
 function SavedPage() {
-  const { saved, toggleSaved, language, t } = useContext(AppContext)
+  const { saved, savedEvents, toggleEvent, toggleSaved, language, t, today } = useContext(AppContext)
   const savedResources = resources.filter((resource) => saved.includes(resource.id))
   return (
     <>
       <PageHero eyebrow={t.savedPlan.eyebrow} title={t.savedPlan.title} intro={t.savedPlan.intro} compact />
       <section className="section saved-page">
+        {savedEvents.length > 0 && <><div className="plan-toolbar"><h2>{language === 'es' ? 'Eventos guardados' : 'Saved events'}</h2><button className="button button--secondary" onClick={() => window.print()}><Printer/>{t.savedPlan.print}</button></div><ol className="saved-event-agenda">{[...savedEvents].sort((a,b) => a.date.localeCompare(b.date)).map(event => <li key={event.id}><time dateTime={event.date}>{new Date(`${event.date}T12:00:00`).toLocaleDateString(language, {month:'short',day:'numeric',year:'numeric'})}</time><div><h3>{event.title}</h3><p>{event.time} · {event.location}</p>{event.date < today && <span className="past-event">{language === 'es' ? 'Evento pasado' : 'Past event'}</span>}<a href={event.sourceUrl || `/events?event=${encodeURIComponent(event.id)}`} target={event.sourceUrl ? '_blank' : undefined} rel="noreferrer">{t.eventsPage.eventLink}</a></div><div className="saved-event-actions"><button className="text-link" onClick={() => downloadEvent(event)}><CalendarDays size={17}/>{t.eventsPage.addCalendar}</button><button className="text-button" onClick={() => toggleEvent(event)}>{t.savedPlan.remove}</button></div></li>)}</ol></>}
+
         {savedResources.length ? <><div className="plan-toolbar"><span><Bookmark /> {savedResources.length === 1 ? t.savedPlan.one : t.savedPlan.many.replace('{count}', savedResources.length)}</span><button className="button button--secondary" onClick={() => window.print()}><Printer /> {t.savedPlan.print}</button></div><ol className="action-plan">{savedResources.map((resource, index) => <li key={resource.id}><span className="action-plan__number">{String(index + 1).padStart(2, '0')}</span><div><h2><Link to={`/resources/${resource.id}`}>{resource.name}</Link></h2><p>{language === 'es' ? resource.descriptionEs : resource.description}</p><div className="resource-meta"><span><Phone /> {resource.phone}</span><span><Clock3 /> {resource.hours}</span><DistanceTag item={resource} labels={t.distance} /></div></div><div className="action-plan__actions"><a className="button button--primary" href={`tel:${resource.phone.replace(/[^\d]/g, '')}`}>{t.savedPlan.call}</a><DirectionsLink item={resource} className="text-button" labels={t.distance} /><button className="text-button" onClick={() => toggleSaved(resource.id)}>{t.savedPlan.remove}</button></div></li>)}</ol></> : <div className="empty-state empty-state--large"><Bookmark /><h2>{t.savedPlan.emptyTitle}</h2><p>{t.savedPlan.emptyIntro}</p><div><Link className="button button--primary" to="/resources">{t.savedPlan.explore}</Link><Link className="button button--secondary" to="/finder">{t.savedPlan.finder}</Link></div></div>}
       </section>
     </>
@@ -1027,7 +998,7 @@ function AboutPage() {
   return (
     <>
       <PageHero eyebrow={`${t.aboutPage.eyebrow} ${SITE_NAME}`} title={t.aboutPage.title} intro={t.aboutPage.intro} compact />
-      <section className="section about-layout"><article><h2>{t.aboutPage.purposeTitle}</h2><p>{SITE_NAME} {t.aboutPage.purposeBody}</p><h2>{t.aboutPage.methodTitle}</h2><ol className="method-list">{t.aboutPage.steps.map(([title, body], index) => <li key={title}><span>{String(index + 1).padStart(2, '0')}</span><div><strong>{title}</strong><p>{body}</p></div></li>)}</ol><h2 id="sources">{t.aboutPage.sourcesTitle}</h2><div className="source-list">{sourceNotes.map((source) => <a key={source.name} href={source.url} target="_blank" rel="noreferrer"><span><strong>{source.name}</strong><small>{source.role}</small></span><ExternalLink /></a>)}</div></article><aside className="about-aside"><span className="feature-icon"><Accessibility /></span><h2>{t.aboutPage.asideTitle}</h2><p>{t.aboutPage.asideBody}</p><h3>{t.aboutPage.watchTitle}</h3><ul>{t.aboutPage.watch.map((item) => <li key={item}>{item}</li>)}</ul><a className="text-link" href="#metrics-heading">{t.aboutMetrics.link} <ArrowRight size={16} /></a><span className="review-stamp"><BadgeCheck /> {t.verificationReviewed} {formatVerificationDate(latestVerificationDate, language)}</span></aside></section><section className="section"><MetricsPanel copy={t.aboutMetrics} /></section>
+      <section className="section about-layout"><article><h2>{t.aboutPage.purposeTitle}</h2><p>{SITE_NAME} {t.aboutPage.purposeBody}</p><h2>{language === 'es' ? 'Una comunidad. Dos maneras de explorar.' : 'One community. Two ways to explore.'}</h2><p>{language === 'es' ? 'Guía local presenta el directorio y la agenda. Explorar añade el mapa ilustrado. Ambas vistas comparten recursos, eventos, cuentas y planes guardados.' : 'Local Guide puts the directory and agenda first. Explore adds the illustrated town. Both views share resources, events, accounts and saved plans.'}</p><h2>{t.aboutPage.methodTitle}</h2><ol className="method-list">{t.aboutPage.steps.map(([title, body], index) => <li key={title}><span>{String(index + 1).padStart(2, '0')}</span><div><strong>{title}</strong><p>{body}</p></div></li>)}</ol><h2 id="sources">{t.aboutPage.sourcesTitle}</h2><div className="source-list">{sourceNotes.map((source) => <a key={source.name} href={source.url} target="_blank" rel="noreferrer"><span><strong>{source.name}</strong><small>{source.role}</small></span><ExternalLink /></a>)}</div><h2>{language === 'es' ? 'Ilustraciones y créditos' : 'Artwork & credits'}</h2><p>{language === 'es' ? 'El mapa y las ilustraciones se construyen desde el código local del proyecto, con desarrollo asistido por IA. Las fuentes y los modelos se incluyen con el sitio.' : 'The map and illustrations are built from local project code, with AI-assisted development. Fonts and models are bundled with the site.'}</p><p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors (ODbL)</a> · <a href="https://lucide.dev/license" target="_blank" rel="noreferrer">Lucide (ISC)</a> · <a href="https://openfontlicense.org/" target="_blank" rel="noreferrer">DM Sans & Newsreader (SIL OFL)</a></p></article><aside className="about-aside"><span className="feature-icon"><Accessibility /></span><h2>{t.aboutPage.asideTitle}</h2><p>{t.aboutPage.asideBody}</p><h3>{t.aboutPage.watchTitle}</h3><ul>{t.aboutPage.watch.map((item) => <li key={item}>{item}</li>)}</ul><a className="text-link" href="#metrics-heading">{t.aboutMetrics.link} <ArrowRight size={16} /></a><span className="review-stamp"><BadgeCheck /> {t.verificationReviewed} {formatVerificationDate(latestVerificationDate, language)}</span></aside></section><section className="section"><MetricsPanel copy={t.aboutMetrics} /></section>
     </>
   )
 }

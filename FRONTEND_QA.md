@@ -1,4 +1,30 @@
-# Explore / Local Guide verification
+# Main application frontend verification
+
+Latest integration: December 3, 2026. The approved design now runs at `/` in the original React Router app.
+
+## Production integration checks
+
+- **108 tests pass across 12 files.** Six new main-app tests cover production home rendering, map/list filter and selection continuity, saves, resource/community-event search, asynchronously loaded personalized recommendations and chronological ordering, authenticated posting through a mocked backend, sign-in gating, language navigation, and saved community events without a website after remount.
+- The posting test uses a mocked backend. No test events were published to the real community feed.
+- Production build passes; `git diff --check` passes. The existing large Three/R3F and Firebase chunk warnings remain. The 3D scene remains lazy.
+- Browser review: main home in both modes, original directory, real event page and posting gate. Phone 390px, tablet 768px and compact 320px checked. At 320px with the largest text preference, a footer overflow was fixed and document width returned to 320px.
+- Scoped axe scans: Local Guide home in light and dark, light directory, light events and posting gate: zero violations and zero incomplete checks. Explore dark home: zero violations after corrections, with incomplete checks on canvas overlays, offscreen list rows and decorative shapes. Directory dark-theme eyebrow contrast was corrected; the shared fix was checked on the home scan, not represented as an exhaustive whole-site audit.
+- Production `/` loaded in Guide after the local production server was stopped. Switching to Explore then rendered the actual cached 3D scene. This verifies the cached application shell/assets after initial installation; external sources and online backend operations still need connectivity.
+- Original routes and controls remain available for accounts, posting/planning, recommendations, Spanish, accessibility preferences, distance, comparison, guided finding, sources and metrics. New home/primary calendar copy is localized; some map explanatory copy is still English.
+- `QUALITY_STATS.auditedOn` remains the earlier audit date. Updating test counts is not a claim of a new comprehensive audit.
+
+## Current main-entry links
+
+- Main site: `http://localhost:5173/`
+- Local Guide: `http://localhost:5173/?mode=guide`
+- Explore: `http://localhost:5173/?mode=explore`
+- Posting: `/events/new`; recommendations: `/events`; event planning: `/events/plan`.
+
+Still required: actual presenting-device/offline rehearsal, cross-browser engine checks, manual screen-reader and full zoom/reflow validation, complete map localization, source reverification and resident task studies. No field Core Web Vitals or full WCAG conformance is claimed.
+
+## Historical preview verification
+
+The following records the earlier preview-only pass, before the main-app integration above. Its scope and counts are historical.
 
 Final build/test check: December 3, 2026. Browser layout and accessibility checks were performed November 29 and December 3.
 

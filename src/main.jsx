@@ -11,6 +11,9 @@ import '@fontsource/dm-sans/600.css'
 import '@fontsource/dm-sans/700.css'
 import '@fontsource-variable/newsreader'
 import './styles.css'
+import './preview/neighborhood.css'
+import './preview/experience.css'
+import './frontend/site.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -21,3 +24,5 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 )
 
 registerServiceWorker()
+
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('audit')) import('./preview/a11y-dev.js')
