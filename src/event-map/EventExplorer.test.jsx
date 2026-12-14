@@ -65,3 +65,16 @@ describe('synchronized accessible event finder',()=>{
     expect(rows().getAllByRole('button')).toHaveLength(4)
   })
 })
+
+it('keeps 15 different buildings at a shared venue and preserves designs under filtering',()=>{
+  const events = Array.from({length:15},(_,i)=>({...items[0],id:'e'+i,title:'Meeting '+i}))
+  mount({events})
+  const street = screen.getByRole('group',{name:'Event buildings'})
+  expect(new Set([...street.querySelectorAll('svg')].map(el=>el.dataset.building)).size).toBe(15)
+  const last = within(street).getByRole('button',{name:'Meeting 14'})
+  const design = last.querySelector('svg').dataset.building
+  fireEvent.click(last)
+  expect(document.querySelector('.map-light .event-building').dataset.building).toBe(design)
+  fireEvent.change(screen.getByRole('searchbox'),{target:{value:'Meeting 14'}})
+  expect(document.querySelector('.map-light .event-building').dataset.building).toBe(design)
+})

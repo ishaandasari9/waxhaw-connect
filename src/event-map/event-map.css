@@ -168,3 +168,12 @@
   .event-explorer *, .event-explorer *::before, .event-explorer *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 [data-preview-motion=reduced] .event-explorer *, [data-preview-motion=reduced] .event-explorer *::before { animation: none !important; transition: none !important; }
+
+.event-building { display:block; width:40px; height:40px; margin:auto; }
+.map-event-date .event-building { width:32px; height:32px; margin-top:4px; }
+.map-light .event-building { position:absolute; bottom:6px; filter:drop-shadow(0 1px 1px #fff) drop-shadow(0 -1px 1px #fff); }
+.map-light .map-light-core { position:absolute; bottom:0; right:1px; }
+.building-street { display:flex; gap:6px; overflow-x:auto; padding:6px 5px 12px; scroll-snap-type:x proximity; }
+.building-street button { flex:0 0 104px; scroll-snap-align:start; padding:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); border-radius:14px; }
+.building-street button:is(:hover,[aria-pressed=true]) { background:var(--season-soft); border-color:var(--season-color); }
+.building-street span { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:.75rem; line-height:1.35; margin-top:5px; }

@@ -12,6 +12,9 @@ import {
   createAccount, isBackendConfigured, loadProfile, publishCommunityEvent, removeCommunityEvent, reportCommunityEvent, saveProfile, signInWithEmail, signOutCurrentUser, subscribeToAuth, subscribeToCommunityEvents,
 } from './backend'
 import NeighborhoodHome from './frontend/NeighborhoodHome.jsx'
+import { FamilyProvider, useFamily } from './family/FamilyContext.jsx'
+import FamilyPage from './family/FamilyPage.jsx'
+import KidsPage from './family/KidsPage.jsx'
 import EventExplorer, { useTownToday } from './event-map/EventExplorer.jsx'
 import { MODE_KEY, useSavedPlan, matchesResource } from './preview/experienceState.js'
 import { DATE_RANGES } from './eventMapData.js'
@@ -278,7 +281,9 @@ function useResolvedTheme(theme) {
   return systemDark ? 'dark' : 'light'
 }
 
-function App() {
+function AppContent() {
+  const { season } = useFamily()
+  const routeLocation = useLocation()
   const [toast, setToast] = useState('')
   const { saved, savedEvents, toggleSave: toggleSaved, toggleEvent } = useSavedPlan(setToast)
   const [params, setParams] = useSearchParams()
@@ -432,7 +437,7 @@ function App() {
   return (
     <AppContext.Provider value={value}>
     <DistanceContext.Provider value={distance}>
-    <div className={`live-site neighborhood-theme mode-${mode}`} data-resolved-theme={resolvedTheme}>
+    <div className={`live-site neighborhood-theme mode-${mode}`} data-resolved-theme={resolvedTheme} data-season={season.id} data-kids={routeLocation.pathname === '/kids'}>
       <a className="skip-link" href="#main-content">Skip to main content</a>
       {!online && <div className="offline-banner" role="status"><Zap size={17} /> You’re offline. Saved information and previously visited pages remain available.</div>}
       <Header />
@@ -450,13 +455,15 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/saved" element={<SavedPage />} />
+          <Route path="/family" element={<FamilyPage language={language} />} />
+          <Route path="/kids" element={<KidsPage language={language} />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/urgent" element={<UrgentPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
       <CompareTray />
-      <AssistLauncher copy={copy[language].assist} renderResource={(resource) => <ResourceCard resource={resource} compact />} raised={compare.length > 0} />
+      {routeLocation.pathname !== '/kids' && <AssistLauncher copy={copy[language].assist} renderResource={(resource) => <ResourceCard resource={resource} compact />} raised={compare.length > 0} />}
       <Footer />
       <div className={`toast ${toast ? 'is-visible' : ''}`} role="status" aria-live="polite">{toast}</div>
     </div>
@@ -466,13 +473,16 @@ function App() {
 }
 
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname, hash, key } = useLocation()
+  useEffect(() => {
+    if (hash === '#explore-title') document.getElementById('explore-title')?.scrollIntoView({ block: 'start' })
+  }, [hash, key])
   const { t } = useContext(AppContext)
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    if (!window.location.hash && !hash) window.scrollTo({ top: 0, behavior: 'instant' })
     const routeTitles = Object.fromEntries(Object.entries(t.pageTitles).map(([route, label]) => [route, route === '/' ? SITE_HOME_TITLE : pageTitle(label)]))
     const detailResource = pathname.startsWith('/resources/') ? resources.find((item) => `/resources/${item.id}` === pathname) : null
-    document.title = detailResource ? pageTitle(detailResource.name) : (routeTitles[pathname] || pageTitle(pathname === '/search' ? 'Search' : 'Page not found'))
+    document.title = detailResource ? pageTitle(detailResource.name) : (routeTitles[pathname] || pageTitle(({ '/search': 'Search', '/family': 'Family planner', '/kids': 'Kids Club' })[pathname] || 'Page not found'))
   }, [pathname, t])
   return null
 }
@@ -480,7 +490,7 @@ function ScrollToTop() {
 function BrandMark({ compact = false }) {
   return (
     <Link className={`brand ${compact ? 'brand--compact' : ''}`} to="/" aria-label={`${SITE_NAME} home`}>
-      <span className="brand__mark" aria-hidden="true"><svg viewBox="0 0 48 48">{Array.from({ length: 8 }, (_, i) => <ellipse key={i} cx="24" cy="12" rx="3.5" ry="9.5" fill="currentColor" transform={`rotate(${i * 45} 24 24)`}/>)}<circle cx="24" cy="24" r="3" fill="currentColor"/></svg></span>
+      <span className="brand__mark" aria-hidden="true"><img src="/icon.svg" alt="" width="44" height="44" /></span>
       <span><strong>{SITE_NAME}</strong><small>{SITE_TAGLINE}</small></span>
     </Link>
   )
@@ -497,7 +507,7 @@ function Header() {
   useEffect(() => { setMenuOpen(false); setAccessOpen(false) }, [location.pathname])
 
   const navItems = [
-    ['/resources', t.resources], ['/events', t.events], ['/finder', t.finder], ['/about', t.about],
+    ['/resources', t.resources], ['/events', t.events], ['/family', language === 'es' ? 'En familia' : 'Family time'], ['/kids', language === 'es' ? 'Club infantil' : 'Kids Club'],
   ]
   return (
     <>
@@ -1065,4 +1075,4 @@ function Footer() {
   )
 }
 
-export default App
+export default function App() { return <FamilyProvider><AppContent /></FamilyProvider> }

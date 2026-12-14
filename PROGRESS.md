@@ -1,8 +1,17 @@
 # Waxhaw Connect progress
 
-Last updated: December 3, 2026 (approved design integrated into the main application)
+Updated December 14, 2026
 
-## Current frontend
+## Family redesign
+
+- The homepage and app icons now show three neighbors under one roof. Seasonal artwork, colors and activity suggestions follow Waxhaw time. Visitors can preview any season, turn off seasonal styling or disable holiday prompts.
+- Explore includes six color-coded place categories across eight landmarks alongside nine event categories. Each mapped event gets one of 15 illustrated building designs. Designs repeat after 15 events. Events at the same venue share a pin and can be selected individually below the map.
+- At `/family`, families can choose interests, filter ideas, reorder up to eight stops, check off packing items and print an outing. Preferences and outings stay in the browser.
+- At `/kids`, Memory Match draws six pairs from 18 designs, Town Detective draws five questions from 15 and Discovery Hunt draws nine tasks from 27. Replays skip the previous round’s items in the same browser session.
+- Daily Hunt gives families three nature and neighborhood clues each day. Progress stays on the device and resets at midnight Eastern time. Kids Club works without an account.
+- All **126 tests across 14 files** passed, including replay, midnight rollover and shared-venue filtering checks. The production build passed with a bundle size warning for large JavaScript chunks.
+
+## December 3 frontend integration
 
 - The original **`/` entry now runs the approved Local Guide / Explore design**. Visitors no longer need a preview URL. Local Guide is the first-visit default; the header remembers their choice.
 - Kept the original React Router application, authentication, community-event subscription, moderation and profile logic. There is one production state model behind both views.
@@ -17,7 +26,7 @@ Last updated: December 3, 2026 (approved design integrated into the main applica
 ## Repository handoff
 
 - Earlier preview-only design: `0460d1d`; its progress update: `113a52e`, both pushed to `origin/main`.
-- The current integration replaces the original home frontend and includes this progress update in the same commit. Check the latest `main` commit for its ID. Hosting/deployment is separate from Git push and has not been independently verified.
+- Commit `b9969ba` integrated the approved frontend. The December 14 redesign and its progress notes are together in the next commit on `main`. Check the hosting deployment separately from the GitHub branch.
 - Historical preview entry files remain available for reference; they are not the production navigation or required entry point.
 
 ## Remaining work before competition

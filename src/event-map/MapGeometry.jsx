@@ -1,6 +1,10 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { createContext, useContext, useEffect, useMemo } from 'react'
 import { CanvasTexture, Shape, SRGBColorSpace } from 'three'
 import { MAP_LANDMARKS } from '../eventMapData.js'
+
+const SeasonPalette = createContext('off')
+const seasonalTrees = { winter: '#a7c9c3', spring: '#78ad7a', summer: '#548861', autumn: '#c38a4f' }
+const seasonalGround = { winter: '#d9e4d9', spring: '#b1cf9e', summer: '#a3c181', autumn: '#c6b28b' }
 
 function Box({ at = [0, 0, 0], size, color, rotation, emissive }) {
   return <mesh position={at} rotation={rotation} castShadow receiveShadow><boxGeometry args={size} /><meshStandardMaterial color={color} roughness={.9} emissive={emissive || '#000000'} emissiveIntensity={emissive ? .65 : 0} /></mesh>
@@ -9,6 +13,8 @@ function Cylinder({ at, args, color, rotation }) {
   return <mesh position={at} rotation={rotation} castShadow receiveShadow><cylinderGeometry args={args} /><meshStandardMaterial color={color} roughness={.9} /></mesh>
 }
 function Tree({ x, z, scale = 1, shade = '#6f8655', pine = false }) {
+  const season = useContext(SeasonPalette)
+  shade = seasonalTrees[season] || shade
   return <group position={[x, .1, z]} scale={scale}>
     <Cylinder at={[0, .3, 0]} args={[.06, .09, .65, 7]} color="#80684a" />
     {pine ? <>{[.65,.95,1.2].map((y,i)=><mesh key={y} position={[0,y,0]} castShadow><coneGeometry args={[.44-i*.1,.65,7]}/><meshStandardMaterial color={shade} roughness={1}/></mesh>)}</> : <><mesh position={[0, .83, 0]} scale={[.9, 1.25, .85]} castShadow><icosahedronGeometry args={[.48, 1]} /><meshStandardMaterial color={shade} roughness={1} /></mesh><mesh position={[-.22, .68, .09]} castShadow><icosahedronGeometry args={[.3, 1]} /><meshStandardMaterial color={shade} roughness={1} /></mesh></>}
@@ -57,11 +63,12 @@ function Tower({ position }) {
   </group>
 }
 function Park({ place }) {
+  const season = useContext(SeasonPalette)
   const [x,z] = place.position
   const small = place.kind === 'small-park'
   const sport = place.kind === 'sports'
   return <group position={[x, 0, z]}>
-    <GroundPatch points={small ? [[-.6,-.5],[.6,-.5],[.7,.45],[-.7,.5]] : [[-1.5,-.9],[1.1,-1.05],[1.65,-.3],[1.3,.95],[-1.4,1]]} color={sport ? '#99b575' : '#94b77b'} y={.08}/>
+    <GroundPatch points={small ? [[-.6,-.5],[.6,-.5],[.7,.45],[-.7,.5]] : [[-1.5,-.9],[1.1,-1.05],[1.65,-.3],[1.3,.95],[-1.4,1]]} color={seasonalGround[season] || (sport ? '#99b575' : '#94b77b')} y={.08}/>
     {sport ? <>
       <Box at={[0,.12,0]} size={[1.5,.025,.95]} color="#789960" />
       {[-.75,.75].map(x=><Box key={x} at={[x,.145,0]} size={[.035,.015,.95]} color="#eeedcb" />)}
@@ -91,11 +98,11 @@ function Footbridge() { return <group position={[2.65,.1,3]}><Box at={[0,.65,0]}
 function Train() { return <group position={[-6.5,.24,3.33]} rotation={[0,.04,0]}><Box at={[0,.22,0]} size={[1.2,.35,.36]} color="#31756c"/><Box at={[.32,.51,0]} size={[.38,.3,.36]} color="#31756c"/><Box at={[.32,.55,.19]} size={[.23,.15,.015]} color="#d9e5cd"/><Box at={[-.15,.3,.19]} size={[.6,.09,.025]} color="#e8bf65"/><Box at={[-1.22,.25,0]} size={[1,.46,.38]} color="#b97146"/>{[-1.5,-1,-.4,.4].flatMap(x=>[-.2,.2].map(z=><Cylinder key={`${x},${z}`} at={[x,.03,z]} args={[.09,.09,.05,10]} rotation={[Math.PI/2,0,0]} color="#374f41"/>))}</group> }
 function Neighbor({ x, z, color }) { return <group position={[x,.15,z]}><Cylinder at={[0,.15,0]} args={[.055,.075,.23,7]} color={color}/><mesh position={[0,.32,0]}><icosahedronGeometry args={[.07,1]}/><meshStandardMaterial color="#b78762"/></mesh></group> }
 
-export default function MapGeometry({ night }) {
+export default function MapGeometry({ night, season = 'off' }) {
   const rail = [[-9.3,3.4],[-5,3.3],[0,3.1],[6,2.7],[9.3,2.4]]
-  return <group>
+  return <SeasonPalette.Provider value={season}><group>
     <GroundPatch points={[[-10.7,-5.5],[-8.5,-7.4],[-3,-8.6],[2.4,-8.9],[6.2,-7],[9.7,-3.5],[10.5,.8],[8.9,4.5],[5.6,7.3],[.7,7.9],[-4.8,6.6],[-9.7,3.9],[-11,-.5]]} color="#c9b493" y={-.5} depth={.42}/>
-    <GroundPatch points={[[-10.7,-5.5],[-8.5,-7.4],[-3,-8.6],[2.4,-8.9],[6.2,-7],[9.7,-3.5],[10.5,.8],[8.9,4.5],[5.6,7.3],[.7,7.9],[-4.8,6.6],[-9.7,3.9],[-11,-.5]]} color="#aac68b" y={.045}/>
+    <GroundPatch points={[[-10.7,-5.5],[-8.5,-7.4],[-3,-8.6],[2.4,-8.9],[6.2,-7],[9.7,-3.5],[10.5,.8],[8.9,4.5],[5.6,7.3],[.7,7.9],[-4.8,6.6],[-9.7,3.9],[-11,-.5]]} color={seasonalGround[season] || '#aac68b'} y={.045}/>
     <GroundPatch points={[[-10,-5.3],[-8,-6.8],[-6.9,-5.2],[-7,-2.8],[-9,-1.9],[-10.3,-3]]} color="#91ad7c"/>
     <GroundPatch points={[[4,-6.8],[6,-6.1],[8.8,-3.4],[7.4,-1],[5.7,-2.3]]} color="#a5bb8b"/>
     <GroundPatch points={[[-3,1.4],[4.8,.8],[5.5,4.6],[-3,4.8]]} color="#d9c49e"/>
@@ -130,5 +137,5 @@ export default function MapGeometry({ night }) {
     <Footbridge/>
     <Train/>
     <Neighbor x={-.75} z={2.5} color="#bb6b42"/><Neighbor x={.35} z={5.7} color="#4b7995"/><Neighbor x={-.1} z={5.8} color="#d3a243"/>
-  </group>
+  </group></SeasonPalette.Provider>
 }

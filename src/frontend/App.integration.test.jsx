@@ -33,7 +33,7 @@ afterEach(() => {cleanup();vi.useRealTimers();vi.unstubAllGlobals()})
 describe('the approved frontend on the original app routes', () => {
   it('renders the design at / and keeps search, filters, selection and saves across views', async () => {
     mount('/?ec=Family')
-    expect(screen.getByRole('heading',{name:/Good information/})).toBeVisible()
+    expect(screen.getByRole('heading',{name:/A whole town/})).toBeVisible()
     expect(screen.queryByRole('group',{name:'Illustrated event map of Waxhaw'})).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button',{name:/Family: Neighborhood picnic/}))
     fireEvent.click(screen.getByRole('button',{name:'Save to plan',exact:true}))

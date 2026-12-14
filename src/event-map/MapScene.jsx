@@ -50,7 +50,7 @@ function EventLights({ groups, selectedId, night }) {
   })
 }
 
-export default function MapScene({ groups, selectedId, night, visible, onReady, onFailure }) {
+export default function MapScene({ groups, selectedId, night, visible, onReady, onFailure, season }) {
   return <Canvas orthographic frameloop={visible ? 'demand' : 'never'} dpr={[1,1.5]} shadows={{ type: PCFShadowMap }}
     camera={{ position: MAP_CAMERA.position, near: .1, far: 100 }}
     gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
@@ -58,7 +58,7 @@ export default function MapScene({ groups, selectedId, night, visible, onReady, 
     <CameraAndLifecycle onReady={onReady} onFailure={onFailure} />
     <hemisphereLight args={[night ? '#bacde2' : '#fff5df', night ? '#25322a' : '#879269', night ? .85 : 1.7]} />
     <directionalLight color={night ? '#a8bdd6' : '#fff0d4'} intensity={night ? 1 : 2.3} position={[-7,17,12]} castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-16} shadow-camera-right={16} shadow-camera-top={15} shadow-camera-bottom={-15} shadow-normalBias={.035} />
-    <MapGeometry night={night} />
+    <MapGeometry night={night} season={season} />
     <EventLights groups={groups} selectedId={selectedId} night={night} />
   </Canvas>
 }
