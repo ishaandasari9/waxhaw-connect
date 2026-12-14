@@ -2,6 +2,10 @@
 
 Updated December 14, 2026
 
+## Community logo follow-up
+
+- Updated the fallback favicon and both preview headers and footers. Versioned the header, tab and app icons along with the manifest so returning visitors can load the new logo. The offline cache uses the same versioned URLs.
+
 ## Family redesign
 
 - The homepage and app icons now show three neighbors under one roof. Seasonal artwork, colors and activity suggestions follow Waxhaw time. Visitors can preview any season, turn off seasonal styling or disable holiday prompts.

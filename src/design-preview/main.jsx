@@ -16,7 +16,7 @@ const eventCategoriesEs = { Music: 'Música', Family: 'Familia', Festival: 'Fest
 
 function Brand() {
   return <a className="brand" href="/neighborhood-preview.html" aria-label="Waxhaw Connect home">
-    <span className="brand-mark" aria-hidden="true">w<span>c</span></span>
+    <img src="/icon.svg?v=community1" alt="" width="42" height="42" />
     <span>Waxhaw <strong>Connect</strong><small>GOOD TO BE HERE.</small></span>
   </a>
 }

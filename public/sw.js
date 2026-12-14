@@ -1,6 +1,6 @@
 importScripts('/sw-precache.js')
 const CACHE = `waxhaw-connect-${self.__BUILD_ID}`
-const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/apple-touch-icon.png', ...self.__PRECACHE]
+const SHELL = ['/', '/manifest.webmanifest?v=community1', '/icon.svg?v=community1', '/icon-192.png?v=community1', '/apple-touch-icon.png?v=community1', '/icon-512.png?v=community1', '/icon-maskable-512.png?v=community1', '/favicon.ico', ...self.__PRECACHE]
 const ASSETS = new Set(SHELL)
 
 self.addEventListener('install', event => {
@@ -13,11 +13,12 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url)
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return
   const navigation = event.request.mode === 'navigate'
-  if (!navigation && !ASSETS.has(url.pathname)) return
+  const asset = ASSETS.has(url.pathname) ? url.pathname : url.pathname + url.search
+  if (!navigation && !ASSETS.has(asset)) return
   event.respondWith((async () => {
     const cache = await caches.open(CACHE)
     // Never serve an HTML fallback for JavaScript, fonts, or other assets.
-    if (!navigation) return await cache.match(url.pathname) || fetch(event.request)
+    if (!navigation) return await cache.match(asset) || fetch(event.request)
     try {
       const response = await fetch(event.request)
       if (response.ok) return response

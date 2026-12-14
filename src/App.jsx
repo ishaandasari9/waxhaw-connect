@@ -490,7 +490,7 @@ function ScrollToTop() {
 function BrandMark({ compact = false }) {
   return (
     <Link className={`brand ${compact ? 'brand--compact' : ''}`} to="/" aria-label={`${SITE_NAME} home`}>
-      <span className="brand__mark" aria-hidden="true"><img src="/icon.svg" alt="" width="44" height="44" /></span>
+      <span className="brand__mark" aria-hidden="true"><img src="/icon.svg?v=community1" alt="" width="44" height="44" /></span>
       <span><strong>{SITE_NAME}</strong><small>{SITE_TAGLINE}</small></span>
     </Link>
   )

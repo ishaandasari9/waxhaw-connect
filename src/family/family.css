@@ -35,7 +35,7 @@
 .live-site .brand strong { font:700 1.55rem/1.1 'DM Sans',sans-serif; letter-spacing:-.055em; }
 .live-site .brand small { font-size:.59rem; color:var(--ink-soft); letter-spacing:.03em; }
 .live-site .brand__mark { color:var(--fill); background:var(--season-soft); width:44px; height:44px; border-radius:14px; }
-.live-site .brand__mark > svg { width:28px; height:28px; }
+.live-site .brand__mark { transform:none; background:transparent; }
 .live-site .nav { gap:24px; }
 .live-site .nav>a { font-size:.875rem; }
 .live-site .nav>a.active { color:var(--forest); }
